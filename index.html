@@ -1,0 +1,3066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BrewKita — Online Coffee Delivery | Mount Austin, JB</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            espresso: '#23140E',
+            roast: '#3D2318',
+            mocha: '#6B442E',
+            latte: '#FDF9F3',
+            cream: '#F5EDE1',
+            caramel: '#D47F2A',
+            gold: '#F2B84B',
+            forest: '#255238',
+            matcha: '#689F48',
+            berry: '#E86384',
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            cute: ['Poppins', 'Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 20% 15%, #F6ECE0 0%, #E7D6C1 52%, #D4BEA3 100%);
+      color: #23140E;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @media (min-width: 640px) {
+      .desktop-wrapper {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 14px 16px 20px;
+      }
+      .phone-frame {
+        width: 100%;
+        max-width: 430px;
+        height: 870px;
+        max-height: 92vh;
+        border-radius: 46px;
+        border: 10px solid #1C0F0A;
+        box-shadow:
+          0 35px 85px -15px rgba(35, 20, 14, 0.42),
+          0 0 0 2px rgba(255, 255, 255, 0.45) inset;
+        overflow: hidden;
+        position: relative;
+        background: #FDF9F3;
+        display: flex;
+        flex-direction: column;
+        transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .phone-frame.full-view {
+        max-width: 100%;
+        height: 100vh;
+        max-height: 100vh;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+      }
+      .desktop-wrapper.full-view-wrap { padding: 0; }
+    }
+
+    @media (max-width: 639px) {
+      .desktop-header-bar, .status-bar-mock, .home-indicator-mock { display: none !important; }
+      .phone-frame {
+        width: 100vw;
+        height: 100dvh;
+        background: #FDF9F3;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+    }
+
+    @keyframes floatCute {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+    @keyframes bouncePop {
+      0% { transform: scale(0.92); }
+      50% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+    @keyframes steamRise {
+      0% { transform: translateY(3px); opacity: 0.4; }
+      50% { transform: translateY(-4px); opacity: 1; }
+      100% { transform: translateY(-8px); opacity: 0.25; }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes loadBar {
+      0% { width: 0%; }
+      75% { width: 85%; }
+      100% { width: 100%; }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translateY(420px) rotate(540deg) scale(0.6); opacity: 0; }
+    }
+
+    .animate-float { animation: floatCute 3.2s ease-in-out infinite; }
+    .animate-pop { animation: bouncePop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .animate-steam { animation: steamRise 2.3s ease-in-out infinite; }
+    .animate-slide-up { animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
+    .splash-bar { animation: loadBar 1.8s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+  </style>
+</head>
+<body>
+
+  <div id="desktopWrapper" class="desktop-wrapper">
+    <!-- Top Showcase Bar (Desktop) -->
+    <div id="desktopHeaderBar" class="desktop-header-bar w-full max-w-[430px] flex items-center justify-between mb-2.5 px-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-forest inline-block animate-pulse"></span>
+        <span class="text-xs font-extrabold text-espresso/85">BrewKita • Mount Austin, Johor Bahru</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="toggleSound()" class="text-xs font-bold px-2.5 py-1.5 rounded-full bg-white/85 hover:bg-white text-espresso shadow-sm border border-espresso/10 transition" title="Toggle Sound Effects">
+          <span id="soundToggleIcon">🔊</span>
+        </button>
+        <button onclick="toggleFullView()" class="text-xs font-bold px-3 py-1.5 rounded-full bg-white/85 hover:bg-white text-espresso shadow-sm border border-espresso/10 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+          <span id="viewToggleText">Full View</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Smartphone Container -->
+    <div id="phoneFrame" class="phone-frame">
+      <!-- Status Bar -->
+      <div class="status-bar-mock h-7 px-6 bg-espresso text-cream flex items-center justify-between text-[11px] font-bold shrink-0 select-none z-40">
+        <span id="statusTime">9:41</span>
+        <div class="w-20 h-4 bg-[#0F0704] rounded-full"></div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-[9px] font-extrabold tracking-tight text-gold">5G JB</span>
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+        </div>
+      </div>
+
+      <!-- Main App Root -->
+      <div id="appRoot" class="relative flex-1 flex flex-col overflow-hidden bg-latte"></div>
+
+      <!-- Confetti Layer -->
+      <div id="confettiLayer" class="pointer-events-none absolute inset-0 z-[95] overflow-hidden"></div>
+
+      <!-- Toast Layer -->
+      <div id="toastContainer" class="pointer-events-none absolute top-11 left-4 right-4 z-[90] flex flex-col items-center gap-2"></div>
+
+      <!-- Modal / Bottom Sheet Layer -->
+      <div id="modalRoot" class="hidden absolute inset-0 z-[70]"></div>
+
+      <!-- Home Indicator -->
+      <div class="home-indicator-mock h-4 bg-white flex items-center justify-center shrink-0 z-40">
+        <div class="w-28 h-1 rounded-full bg-espresso/20"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SOUND EFFECTS CONTROLLER (WEB AUDIO API — NO EXTERNAL AUDIO URLS)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const icon = document.getElementById('soundToggleIcon');
+      if (icon) icon.textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Sound effects enabled' : 'Sound effects muted');
+    }
+
+    function playChime(type = 'pop') {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (type === 'win') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.3);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.32);
+          });
+        } else if (type === 'tick') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(720, now);
+          osc.frequency.exponentialRampToValueAtTime(340, now + 0.09);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        } else {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(480, now);
+          osc.frequency.exponentialRampToValueAtTime(640, now + 0.06);
+          gain.gain.setValueAtTime(0.055, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 2. CONFETTI CELEBRATION & CANVAS HELPERS
+    // =========================================================================
+    function launchConfetti() {
+      const layer = document.getElementById('confettiLayer');
+      if (!layer) return;
+      const colors = ['#F2B84B', '#D47F2A', '#E86384', '#689F48', '#23140E', '#FFFFFF'];
+      for (let i = 0; i < 26; i++) {
+        const dot = document.createElement('div');
+        const size = 6 + Math.random() * 6;
+        dot.style.position = 'absolute';
+        dot.style.top = '-12px';
+        dot.style.left = Math.random() * 100 + '%';
+        dot.style.width = size + 'px';
+        dot.style.height = size * (Math.random() > 0.5 ? 1 : 0.55) + 'px';
+        dot.style.backgroundColor = colors[i % colors.length];
+        dot.style.borderRadius = '3px';
+        dot.style.animation = `confettiFall ${1.1 + Math.random() * 0.9}s cubic-bezier(0.22, 1, 0.36, 1) forwards`;
+        dot.style.animationDelay = Math.random() * 0.25 + 's';
+        layer.appendChild(dot);
+        setTimeout(() => dot.remove(), 2400);
+      }
+    }
+
+    // Safe rounded-rectangle helper supporting both single radius and corner arrays
+    function safeRoundRect(ctx, x, y, w, h, r) {
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(x, y, w, h, r);
+        return;
+      }
+      const maxR = Math.min(w, h) / 2;
+      const radii = Array.isArray(r) ? r : [r || 0, r || 0, r || 0, r || 0];
+      const [tl, tr, br, bl] = radii.map(v => Math.max(0, Math.min(v || 0, maxR)));
+      ctx.moveTo(x + tl, y);
+      ctx.lineTo(x + w - tr, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + tr);
+      ctx.lineTo(x + w, y + h - br);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
+      ctx.lineTo(x + bl, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - bl);
+      ctx.lineTo(x, y + tl);
+      ctx.quadraticCurveTo(x, y, x + tl, y);
+      ctx.closePath();
+    }
+
+    // =========================================================================
+    // 3. AUTHENTIC BREWKITA LOGO (INLINE SVG)
+    // =========================================================================
+    function getAuthenticBrewKitaLogo(width = 110, color = '#23140E', withSteamAnim = false) {
+      const height = Math.round(width * 0.92);
+      return `
+        <svg width="${width}" height="${height}" viewBox="0 0 160 148" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0 select-none" aria-label="BrewKita Logo">
+          <g class="${withSteamAnim ? 'animate-steam' : ''}" stroke="${color}" stroke-width="3.6" stroke-linecap="round">
+            <path d="M68 41 C64 33, 73 27, 69 18"/>
+            <path d="M80 38 C76 29, 86 22, 81 12"/>
+            <path d="M92 41 C88 33, 97 27, 93 19"/>
+          </g>
+          <g stroke="${color}" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M51 50 H107"/>
+            <path d="M51 50 C50 74, 63 89, 79 89 C95 89, 108 74, 107 50"/>
+            <path d="M107 56 C119 56, 122 75, 105 78"/>
+            <path d="M55 55 C66 53, 78 63, 77 86"/>
+            <path d="M61 60 C65 67, 64 75, 70 83"/>
+            <path d="M82 86 C81 69, 91 58, 104 56"/>
+            <path d="M57 95 H101"/>
+          </g>
+          <text x="80" y="128" text-anchor="middle" fill="${color}" font-family="'Plus Jakarta Sans', 'Poppins', sans-serif" font-weight="800" font-size="27.5" letter-spacing="-0.6">BrewKita</text>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 4. BREWKITA PRODUCT CUP RENDERER (CLEAN TABLETOP — NO HANDS)
+    //    Draws clean café product visuals via HTML5 Canvas:
+    //    - Lush blurry dark-green tropical leaves backdrop + soft overcast light
+    //    - Dark wooden café tabletop with realistic grounded contact shadow
+    //    - Clear PET plastic takeaway cup with raised left sip spout & ridges
+    //    - Realistic ice cubes, cold condensation droplets & cylindrical glare
+    //    - Authentic BrewKita logo printed centered on every cup
+    //    - Custom drink liquid recipes (plus live Hot/Iced & add-on previews!)
+    // =========================================================================
+    const PHOTO_CACHE = {};
+
+    function seededRand(seed) {
+      let s = Math.abs(seed) % 2147483647;
+      if (s <= 0) s = 137;
+      return function () {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+      };
+    }
+
+    function drawBrewKitaCupLogo(ctx, cx, cy, scale = 0.88, inkColor = '#120C08') {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale * 0.96, scale);
+      ctx.strokeStyle = inkColor;
+      ctx.fillStyle = inkColor;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Three wavy rising steam lines
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(-10, -28); ctx.bezierCurveTo(-14, -36, -6, -42, -9, -50);
+      ctx.moveTo(0, -31);   ctx.bezierCurveTo(-4, -39, 5, -46, 1, -55);
+      ctx.moveTo(10, -28);  ctx.bezierCurveTo(7, -35, 14, -41, 11, -48);
+      ctx.stroke();
+
+      // Cup top rim
+      ctx.lineWidth = 3.6;
+      ctx.beginPath();
+      ctx.moveTo(-27, -20); ctx.lineTo(25, -20);
+      ctx.stroke();
+
+      // Cup outer bowl (coffee-bean silhouette)
+      ctx.beginPath();
+      ctx.moveTo(-27, -20);
+      ctx.bezierCurveTo(-28, 3, -15, 17, -1, 17);
+      ctx.bezierCurveTo(13, 17, 26, 3, 25, -20);
+      ctx.stroke();
+
+      // C-handle on right
+      ctx.beginPath();
+      ctx.moveTo(25, -14);
+      ctx.bezierCurveTo(37, -14, 39, 4, 23, 7);
+      ctx.stroke();
+
+      // Coffee bean inner left contour
+      ctx.beginPath();
+      ctx.moveTo(-23, -15);
+      ctx.bezierCurveTo(-12, -17, -2, -7, -3, 14);
+      ctx.stroke();
+
+      // Coffee bean center S-crease
+      ctx.beginPath();
+      ctx.moveTo(-17, -10);
+      ctx.bezierCurveTo(-13, -3, -14, 4, -8, 12);
+      ctx.stroke();
+
+      // Coffee bean inner right contour
+      ctx.beginPath();
+      ctx.moveTo(2, 14);
+      ctx.bezierCurveTo(1, -2, 10, -12, 22, -14);
+      ctx.stroke();
+
+      // Saucer line underneath
+      ctx.beginPath();
+      ctx.moveTo(-21, 22); ctx.lineTo(19, 22);
+      ctx.stroke();
+
+      // Bold clean BrewKita wordmark
+      ctx.font = '800 28px "Plus Jakarta Sans", "Poppins", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText('BrewKita', 0, 52);
+
+      ctx.restore();
+    }
+
+    function drawHandHeldPhotoBackground(ctx, W, H, rand) {
+      // Base moody cool forest-green tone matching reference photos
+      const baseGrad = ctx.createLinearGradient(0, 0, W, H);
+      baseGrad.addColorStop(0, '#1D3326');
+      baseGrad.addColorStop(0.45, '#13241B');
+      baseGrad.addColorStop(1, '#09120D');
+      ctx.fillStyle = baseGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Soft overcast daylight sky / building bokeh patches behind leaves
+      ctx.save();
+      try { ctx.filter = 'blur(26px)'; } catch (e) {}
+      const lightPatches = [
+        { x: 225, y: 122, rx: 95, ry: 55, c: 'rgba(175, 194, 200, 0.55)' },
+        { x: 105, y: 72, rx: 80, ry: 68, c: 'rgba(130, 165, 142, 0.35)' },
+        { x: 405, y: 135, rx: 110, ry: 85, c: 'rgba(116, 152, 128, 0.28)' },
+        { x: 520, y: 215, rx: 80, ry: 120, c: 'rgba(205, 220, 208, 0.22)' }
+      ];
+      lightPatches.forEach(p => {
+        ctx.fillStyle = p.c;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, p.rx, p.ry, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+
+      // Broad out-of-focus ribbed tropical leaves (Dieffenbachia / Aglaonema vibe)
+      const leaves = [
+        { x: 100, y: 205, rx: 195, ry: 95, ang: -0.95, c1: '#23422E', c2: '#3B6345', blur: 10 },
+        { x: 425, y: 225, rx: 210, ry: 105, ang: -0.45, c1: '#183021', c2: '#32583B', blur: 9 },
+        { x: 48, y: 395, rx: 165, ry: 78, ang: 0.52, c1: '#13281A', c2: '#274B32', blur: 12 },
+        { x: 495, y: 425, rx: 185, ry: 88, ang: -0.82, c1: '#0D1D13', c2: '#1F3E28', blur: 11 },
+        { x: 268, y: 55, rx: 170, ry: 70, ang: -0.18, c1: '#1F3B29', c2: '#446D4E', blur: 12 },
+        { x: 355, y: 545, rx: 220, ry: 96, ang: -0.35, c1: '#0A160E', c2: '#1B3423', blur: 13 },
+        { x: 185, y: 245, rx: 145, ry: 60, ang: 1.05, c1: '#14291C', c2: '#2C5037', blur: 11 },
+        { x: 342, y: 185, rx: 135, ry: 55, ang: -1.18, c1: '#22412D', c2: '#426B4B', blur: 8 }
+      ];
+
+      leaves.forEach(lf => {
+        ctx.save();
+        try { ctx.filter = `blur(${lf.blur}px)`; } catch (e) {}
+        ctx.translate(lf.x, lf.y);
+        ctx.rotate(lf.ang);
+
+        const lg = ctx.createLinearGradient(-lf.rx, 0, lf.rx, 0);
+        lg.addColorStop(0, lf.c1);
+        lg.addColorStop(0.52, lf.c2);
+        lg.addColorStop(1, lf.c1);
+        ctx.fillStyle = lg;
+
+        // Pointed tropical leaf silhouette
+        ctx.beginPath();
+        ctx.moveTo(-lf.rx, 0);
+        ctx.bezierCurveTo(-lf.rx * 0.45, -lf.ry * 1.15, lf.rx * 0.45, -lf.ry * 1.08, lf.rx, 0);
+        ctx.bezierCurveTo(lf.rx * 0.45, lf.ry * 1.08, -lf.rx * 0.45, lf.ry * 1.15, -lf.rx, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Central pale green midrib vein
+        ctx.strokeStyle = 'rgba(182, 214, 178, 0.24)';
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.moveTo(-lf.rx * 0.92, 0);
+        ctx.lineTo(lf.rx * 0.92, 0);
+        ctx.stroke();
+
+        // Diagonal parallel leaf ribs
+        ctx.strokeStyle = 'rgba(195, 224, 192, 0.14)';
+        ctx.lineWidth = 2.6;
+        for (let r = -6; r <= 6; r++) {
+          const rx = r * (lf.rx * 0.12);
+          ctx.beginPath();
+          ctx.moveTo(rx, 0);
+          ctx.quadraticCurveTo(rx + 26, -lf.ry * 0.42, rx + 58, -lf.ry * 0.72);
+          ctx.moveTo(rx, 0);
+          ctx.quadraticCurveTo(rx + 26, lf.ry * 0.42, rx + 58, lf.ry * 0.72);
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+
+      // Tiny natural bokeh glints
+      ctx.save();
+      try { ctx.filter = 'blur(8px)'; } catch (e) {}
+      for (let i = 0; i < 6; i++) {
+        ctx.fillStyle = `rgba(218, 232, 224, ${0.08 + rand() * 0.12})`;
+        ctx.beginPath();
+        ctx.arc(rand() * W, rand() * 260, 14 + rand() * 26, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Draws a clean dark wooden café tabletop with grounded contact shadow
+    function drawCafeTabletop(ctx, W, H, rand) {
+      const tableY = 482;
+
+      // Soft depth-of-field shadow transition where table meets foliage backdrop
+      const edgeGrad = ctx.createLinearGradient(0, tableY - 12, 0, tableY + 8);
+      edgeGrad.addColorStop(0, 'rgba(20, 14, 10, 0)');
+      edgeGrad.addColorStop(1, 'rgba(38, 24, 15, 0.72)');
+      ctx.fillStyle = edgeGrad;
+      ctx.fillRect(0, tableY - 12, W, 20);
+
+      // Rich dark walnut café counter surface
+      const woodGrad = ctx.createLinearGradient(0, tableY, 0, H);
+      woodGrad.addColorStop(0, '#5A3A24');
+      woodGrad.addColorStop(0.28, '#462B1A');
+      woodGrad.addColorStop(0.68, '#301C10');
+      woodGrad.addColorStop(1, '#1D1009');
+      ctx.fillStyle = woodGrad;
+      ctx.fillRect(0, tableY, W, H - tableY);
+
+      // Soft daylight sheen along back rim of the tabletop
+      const rimGrad = ctx.createLinearGradient(0, tableY, 0, tableY + 34);
+      rimGrad.addColorStop(0, 'rgba(235, 224, 210, 0.16)');
+      rimGrad.addColorStop(1, 'rgba(235, 224, 210, 0)');
+      ctx.fillStyle = rimGrad;
+      ctx.fillRect(0, tableY, W, 34);
+
+      // Subtle horizontal wood grain streaks
+      ctx.save();
+      for (let g = 0; g < 18; g++) {
+        const gy = tableY + 6 + g * 11;
+        ctx.strokeStyle = g % 2 === 0 ? 'rgba(18, 8, 3, 0.28)' : 'rgba(145, 98, 62, 0.12)';
+        ctx.lineWidth = 1.5 + (g % 3) * 0.8;
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.bezierCurveTo(
+          W * 0.32, gy + (rand() - 0.5) * 6,
+          W * 0.68, gy + (rand() - 0.5) * 6,
+          W, gy + (rand() - 0.5) * 4
+        );
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Soft diffused shadow cast by cup onto wooden surface
+      const softShadow = ctx.createRadialGradient(W / 2, 535, 16, W / 2, 538, 128);
+      softShadow.addColorStop(0, 'rgba(8, 4, 2, 0.78)');
+      softShadow.addColorStop(0.55, 'rgba(12, 6, 3, 0.36)');
+      softShadow.addColorStop(1, 'rgba(12, 6, 3, 0)');
+      ctx.fillStyle = softShadow;
+      ctx.beginPath();
+      ctx.ellipse(W / 2, 538, 128, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tight dark ambient occlusion ring directly under cup base
+      const aoShadow = ctx.createRadialGradient(W / 2, 532, 8, W / 2, 532, 78);
+      aoShadow.addColorStop(0, 'rgba(5, 2, 1, 0.82)');
+      aoShadow.addColorStop(1, 'rgba(5, 2, 1, 0)');
+      ctx.fillStyle = aoShadow;
+      ctx.beginPath();
+      ctx.ellipse(W / 2, 532, 82, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function getHandHeldPhotoDataURL(drinkId, opts = {}) {
+      const key = JSON.stringify({
+        drinkId,
+        temp: opts.temp || (drinkId === 'cappuccino' ? 'Hot' : 'Iced'),
+        whippedCream: !!opts.whippedCream,
+        caramelDrizzle: !!opts.caramelDrizzle,
+        extraShot: !!opts.extraShot,
+        pearls: !!opts.pearls
+      });
+      if (PHOTO_CACHE[key]) return PHOTO_CACHE[key];
+
+      const W = 540;
+      const H = 675;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      const isHot = opts.temp ? opts.temp === 'Hot' : (drinkId === 'cappuccino');
+      const hasWhip = opts.whippedCream !== undefined ? opts.whippedCream : (drinkId === 'mocha');
+      const hasCaramel = opts.caramelDrizzle !== undefined ? opts.caramelDrizzle : (drinkId === 'caramel-macchiato');
+      const hasExtraShot = !!opts.extraShot;
+      const hasPearls = !!opts.pearls;
+
+      const rand = seededRand(drinkId.split('').reduce((a, c) => a + c.charCodeAt(0) * 37, 211));
+
+      // 1. Moody tropical green leaf bokeh background
+      drawHandHeldPhotoBackground(ctx, W, H, rand);
+
+      // 2. Clean dark wooden café tabletop with grounded contact shadow (no hands)
+      drawCafeTabletop(ctx, W, H, rand);
+
+      const cx = 270;
+      const topY = 238;
+      const botY = 451;
+      const topHalf = 86;
+      const botHalf = 66;
+
+      // Scale and center cup neatly on the tabletop for clean hero product framing
+      ctx.save();
+      ctx.translate(cx, 530);
+      ctx.scale(1.42, 1.42);
+      ctx.translate(-cx, -451);
+      const recipes = {
+        'matcha-latte': {
+          top: '#B5C891', mid: '#8CA463', bot: '#6A8144',
+          swirl: 'rgba(246, 247, 232, 0.58)',
+          crema: 'rgba(242, 244, 224, 0.75)',
+          logoInk: '#110D08', translucent: false
+        },
+        'iced-latte': {
+          top: '#E5D2B2', mid: '#C8B08A', bot: '#9D8059',
+          swirl: 'rgba(252, 244, 230, 0.62)',
+          crema: 'rgba(244, 230, 206, 0.78)',
+          logoInk: '#110D08', translucent: false
+        },
+        'iced-americano': {
+          top: '#C67025', mid: '#8B3E11', bot: '#160904',
+          swirl: 'rgba(218, 128, 42, 0.36)',
+          crema: '#E6CBA8',
+          logoInk: '#140A05', translucent: true
+        },
+        'caramel-macchiato': {
+          top: '#8A5126', mid: '#DFCBAE', bot: '#EFE4D2',
+          swirl: 'rgba(255, 248, 238, 0.68)',
+          crema: 'rgba(182, 114, 42, 0.85)',
+          logoInk: '#140C07', caramel: true, translucent: false
+        },
+        'mocha': {
+          top: '#6B3B24', mid: '#4C2515', bot: '#291209',
+          swirl: 'rgba(28, 11, 5, 0.42)',
+          crema: '#A37052',
+          logoInk: '#FAF1E6', choco: true, translucent: false
+        },
+        'cappuccino': {
+          top: '#B88961', mid: '#9A6943', bot: '#73482B',
+          swirl: 'rgba(255, 248, 238, 0.56)',
+          crema: '#F7EFE3',
+          logoInk: '#140C07', foamCap: true, translucent: false
+        },
+        'chocolate-latte': {
+          top: '#6A3A23', mid: '#4C2615', bot: '#2C140A',
+          swirl: 'rgba(26, 10, 4, 0.48)',
+          crema: '#8C573C',
+          logoInk: '#FAF1E6', choco: true, translucent: false
+        },
+        'strawberry-milk': {
+          top: '#F6CCD7', mid: '#EC9CB0', bot: '#D24A6D',
+          swirl: 'rgba(255, 242, 246, 0.65)',
+          crema: 'rgba(255, 236, 241, 0.82)',
+          logoInk: '#180E0A', berry: true, translucent: false
+        }
+      };
+
+      const st = recipes[drinkId] || recipes['iced-latte'];
+
+      if (isHot) {
+        // =================================================================
+        // HOT DOUBLE-WALL MATTE CREAM PAPER CUP (same hand & green leaves!)
+        // =================================================================
+        ctx.save();
+        try { ctx.filter = 'blur(8px)'; } catch (e) {}
+        ctx.strokeStyle = 'rgba(255, 250, 242, 0.34)';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - 22, 206); ctx.bezierCurveTo(cx - 34, 174, cx - 8, 146, cx - 20, 118);
+        ctx.moveTo(cx + 18, 200); ctx.bezierCurveTo(cx + 30, 168, cx + 6, 140, cx + 22, 110);
+        ctx.stroke();
+        ctx.restore();
+
+        function hotPath() {
+          ctx.beginPath();
+          ctx.moveTo(cx - topHalf, topY);
+          ctx.lineTo(cx - botHalf, botY - 8);
+          ctx.quadraticCurveTo(cx, botY + 12, cx + botHalf, botY - 8);
+          ctx.lineTo(cx + topHalf, topY);
+          ctx.closePath();
+        }
+
+        ctx.save();
+        hotPath();
+        ctx.clip();
+        const pg = ctx.createLinearGradient(cx - topHalf, 0, cx + topHalf, 0);
+        pg.addColorStop(0, '#B9A690');
+        pg.addColorStop(0.24, '#F9F2E8');
+        pg.addColorStop(0.55, '#FFFFFF');
+        pg.addColorStop(0.84, '#E5D5C2');
+        pg.addColorStop(1, '#AC977F');
+        ctx.fillStyle = pg;
+        ctx.fillRect(cx - topHalf, topY, topHalf * 2, botY - topY + 20);
+
+        // Centered BrewKita logo printed on paper cup
+        drawBrewKitaCupLogo(ctx, cx, 344, 0.88, '#160E09');
+        ctx.restore();
+
+        // Matte black takeaway sip lid
+        const lg = ctx.createLinearGradient(cx - 90, 0, cx + 90, 0);
+        lg.addColorStop(0, '#100906');
+        lg.addColorStop(0.32, '#3C2A22');
+        lg.addColorStop(0.65, '#1D130E');
+        lg.addColorStop(1, '#090503');
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        safeRoundRect(ctx, cx - 90, topY - 13, 180, 18, 7);
+        ctx.fill();
+        ctx.beginPath();
+        safeRoundRect(ctx, cx - 82, topY - 27, 164, 16, 6);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.24)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 82, topY - 11);
+        ctx.lineTo(cx + 82, topY - 11);
+        ctx.stroke();
+      } else {
+        // =================================================================
+        // CLEAR ICED PET CUP (exact shape, raised sip spout & condensation!)
+        // =================================================================
+        function cupPath() {
+          ctx.beginPath();
+          ctx.moveTo(cx - topHalf, topY);
+          ctx.lineTo(cx - botHalf, botY - 8);
+          ctx.quadraticCurveTo(cx, botY + 10, cx + botHalf, botY - 8);
+          ctx.lineTo(cx + topHalf, topY);
+          ctx.closePath();
+        }
+
+        // Clip inside clear cup for liquid, ice, logo & internal reflections
+        ctx.save();
+        cupPath();
+        ctx.clip();
+
+        // Clear misty headspace between lid rim (238) and liquid surface (276)
+        const headGrad = ctx.createLinearGradient(0, topY, 0, 282);
+        headGrad.addColorStop(0, 'rgba(244, 248, 246, 0.42)');
+        headGrad.addColorStop(0.65, 'rgba(232, 238, 235, 0.24)');
+        headGrad.addColorStop(1, 'rgba(255, 255, 255, 0.14)');
+        ctx.fillStyle = headGrad;
+        ctx.fillRect(cx - topHalf, topY, topHalf * 2, 46);
+
+        // Beverage Liquid Fill starting at liqTop = 276
+        const liqTop = 276;
+        const liqGrad = ctx.createLinearGradient(0, liqTop, 0, botY);
+        liqGrad.addColorStop(0, hasExtraShot && !st.translucent ? '#5A331C' : st.top);
+        liqGrad.addColorStop(0.46, st.mid);
+        liqGrad.addColorStop(1, st.bot);
+        ctx.fillStyle = liqGrad;
+        ctx.fillRect(cx - topHalf, liqTop, topHalf * 2, botY - liqTop + 16);
+
+        // Organic milk / espresso / matcha marbling clouds
+        ctx.save();
+        try { ctx.filter = 'blur(9px)'; } catch (e) {}
+        for (let m = 0; m < 15; m++) {
+          const mx = cx - 64 + rand() * 128;
+          const my = liqTop + 8 + rand() * (st.translucent ? 95 : 155);
+          const mr = 16 + rand() * 28;
+          ctx.fillStyle = st.swirl;
+          ctx.beginPath();
+          ctx.ellipse(mx, my, mr, mr * 0.56, (rand() - 0.5) * 1.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Extra espresso shot darkening band near top
+        if (hasExtraShot) {
+          const esGrad = ctx.createLinearGradient(0, liqTop, 0, liqTop + 72);
+          esGrad.addColorStop(0, 'rgba(32, 12, 4, 0.62)');
+          esGrad.addColorStop(1, 'rgba(32, 12, 4, 0)');
+          ctx.fillStyle = esGrad;
+          ctx.fillRect(cx - topHalf, liqTop, topHalf * 2, 72);
+        }
+
+        // Strawberry crushed compote puree at cup bottom
+        if (st.berry) {
+          ctx.fillStyle = '#B8294A';
+          ctx.beginPath();
+          ctx.moveTo(cx - 80, 412);
+          ctx.bezierCurveTo(cx - 32, 400, cx + 26, 420, cx + 80, 406);
+          ctx.lineTo(cx + 80, botY + 12);
+          ctx.lineTo(cx - 80, botY + 12);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255, 224, 232, 0.48)';
+          for (let s = 0; s < 14; s++) {
+            ctx.beginPath();
+            ctx.arc(cx - 50 + rand() * 100, 418 + rand() * 26, 1.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Caramel drizzle streaks along inner cup walls
+        if (hasCaramel || st.caramel) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(176, 94, 18, 0.85)';
+          ctx.lineCap = 'round';
+          for (let c = 0; c < 5; c++) {
+            const sx = cx - 58 + c * 29;
+            ctx.lineWidth = 3.2 + (c % 2) * 1.6;
+            ctx.beginPath();
+            ctx.moveTo(sx, liqTop + 4);
+            ctx.bezierCurveTo(sx + 10, 330, sx - 12, 385, sx + 5, 442);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Dark cocoa drizzle for Mocha / Chocolate Latte
+        if (st.choco) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(30, 11, 4, 0.65)';
+          ctx.lineWidth = 4;
+          ctx.lineCap = 'round';
+          for (let c = 0; c < 4; c++) {
+            const sx = cx - 48 + c * 32;
+            ctx.beginPath();
+            ctx.moveTo(sx, liqTop + 4);
+            ctx.bezierCurveTo(sx - 8, 332, sx + 10, 388, sx - 4, 442);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Thick creamy microfoam cap for Iced Cappuccino
+        if (st.foamCap) {
+          ctx.fillStyle = '#F7EFE3';
+          ctx.fillRect(cx - topHalf, liqTop - 6, topHalf * 2, 24);
+          ctx.fillStyle = 'rgba(110, 62, 30, 0.45)';
+          for (let k = 0; k < 28; k++) {
+            ctx.beginPath();
+            ctx.arc(cx - 64 + rand() * 128, liqTop - 2 + rand() * 14, 1.1, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Chewy Brown Sugar Pearls at base
+        if (hasPearls) {
+          for (let p = 0; p < 15; p++) {
+            const px = cx - 50 + rand() * 100;
+            const py = 420 + rand() * 24;
+            const pr = 7.5 + rand() * 2;
+            const pg = ctx.createRadialGradient(px - 2, py - 2, 1, px, py, pr);
+            pg.addColorStop(0, '#5A3420');
+            pg.addColorStop(0.55, '#1E0E07');
+            pg.addColorStop(1, '#0A0402');
+            ctx.fillStyle = pg;
+            ctx.beginPath();
+            ctx.arc(px, py, pr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Translucent Ice Cubes bobbing right at liquid surface
+        const ices = [
+          { x: cx - 64, y: 266, w: 40, h: 35, ang: -0.2 },
+          { x: cx - 18, y: 262, w: 44, h: 38, ang: 0.14 },
+          { x: cx + 24, y: 268, w: 38, h: 34, ang: 0.28 },
+          { x: cx - 44, y: 292, w: 36, h: 30, ang: 0.08 },
+          { x: cx + 6, y: 294, w: 38, h: 32, ang: -0.18 }
+        ];
+        ices.forEach(ic => {
+          ctx.save();
+          ctx.translate(ic.x + ic.w / 2, ic.y + ic.h / 2);
+          ctx.rotate(ic.ang);
+          ctx.fillStyle = st.translucent ? 'rgba(248, 198, 134, 0.36)' : 'rgba(255, 253, 248, 0.38)';
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          safeRoundRect(ctx, -ic.w / 2, -ic.h / 2, ic.w, ic.h, 8);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+          ctx.beginPath();
+          safeRoundRect(ctx, -ic.w / 2 + 4, -ic.h / 2 + 4, ic.w * 0.42, ic.h * 0.28, 3);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // Golden crema / pale milk foam band across top liquid meniscus
+        ctx.fillStyle = st.crema;
+        ctx.beginPath();
+        ctx.ellipse(cx, liqTop, topHalf, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle cylindrical lighting across glass wall
+        const cyl = ctx.createLinearGradient(cx - topHalf, 0, cx + topHalf, 0);
+        cyl.addColorStop(0, 'rgba(10, 8, 6, 0.28)');
+        cyl.addColorStop(0.14, 'rgba(255, 255, 255, 0.34)');
+        cyl.addColorStop(0.28, 'rgba(255, 255, 255, 0.04)');
+        cyl.addColorStop(0.75, 'rgba(10, 6, 4, 0.06)');
+        cyl.addColorStop(0.92, 'rgba(255, 255, 255, 0.26)');
+        cyl.addColorStop(1, 'rgba(10, 6, 4, 0.24)');
+        ctx.fillStyle = cyl;
+        ctx.fillRect(cx - topHalf, topY, topHalf * 2, botY - topY + 12);
+
+        // Authentic BrewKita Logo Printed Centered on Cup Front
+        drawBrewKitaCupLogo(ctx, cx, 342, 0.88, st.logoInk);
+
+        // Molded horizontal plastic cup ridges near bottom base (matching photos!)
+        [406, 419, 439].forEach(ry => {
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(cx - 66, ry);
+          ctx.quadraticCurveTo(cx, ry + 4, cx + 66, ry);
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(20, 12, 8, 0.22)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(cx - 66, ry + 2.5);
+          ctx.quadraticCurveTo(cx, ry + 6.5, cx + 66, ry + 2.5);
+          ctx.stroke();
+        });
+
+        // Cold condensation water droplets clinging across cup walls
+        for (let d = 0; d < 62; d++) {
+          const dx = cx - 72 + rand() * 144;
+          const dy = 264 + rand() * 176;
+          const dr = 1.0 + rand() * 2.5;
+          ctx.fillStyle = 'rgba(18, 10, 6, 0.26)';
+          ctx.beginPath();
+          ctx.arc(dx + 0.8, dy + 1.2, dr, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.44)';
+          ctx.beginPath();
+          ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+          ctx.beginPath();
+          ctx.arc(dx - dr * 0.32, dy - dr * 0.32, dr * 0.36, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Whipped cream peeking under clear dome (when mocha / whippedCream selected)
+        if (hasWhip) {
+          ctx.save();
+          const wg = ctx.createRadialGradient(cx - 12, 222, 6, cx, 234, 72);
+          wg.addColorStop(0, '#FFFFFF');
+          wg.addColorStop(0.7, '#F4EAE0');
+          wg.addColorStop(1, '#CCB8A3');
+          ctx.fillStyle = wg;
+          ctx.beginPath();
+          ctx.moveTo(cx - 72, topY + 2);
+          ctx.bezierCurveTo(cx - 66, 204, cx + 66, 204, cx + 72, topY + 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(cx - 42, 218);
+          ctx.bezierCurveTo(cx - 34, 186, cx + 34, 186, cx + 42, 218);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Clear Snap-On Plastic Sip Lid with Distinctive Raised Left Spout
+        ctx.save();
+        const lidFill = ctx.createLinearGradient(cx - 92, 214, cx + 92, 240);
+        lidFill.addColorStop(0, 'rgba(255, 255, 255, 0.56)');
+        lidFill.addColorStop(0.32, 'rgba(235, 244, 242, 0.24)');
+        lidFill.addColorStop(0.72, 'rgba(218, 230, 226, 0.22)');
+        lidFill.addColorStop(1, 'rgba(255, 255, 255, 0.52)');
+        ctx.fillStyle = lidFill;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 2;
+
+        // Raised upper-left sip spout matching all 3 photos!
+        ctx.beginPath();
+        safeRoundRect(ctx, cx - 64, 198, 17, 20, [5, 5, 0, 0]);
+        ctx.fill();
+        ctx.stroke();
+
+        // Lid upper crown deck
+        ctx.beginPath();
+        ctx.moveTo(cx - 86, 228);
+        ctx.lineTo(cx - 74, 214);
+        ctx.lineTo(cx + 74, 214);
+        ctx.lineTo(cx + 86, 228);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Double beveled snap-on rim flange
+        ctx.beginPath();
+        safeRoundRect(ctx, cx - 92, 228, 184, 9, 4.5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        safeRoundRect(ctx, cx - 88, 236, 176, 6, 3);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // End hero cup transform (hands & sleeve removed)
+      ctx.restore();
+
+      // 3. Subtle cool-moody café vignette so photo feels cohesive & natural
+      ctx.save();
+      const vig = ctx.createRadialGradient(cx, 330, 140, cx, 340, 420);
+      vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      vig.addColorStop(1, 'rgba(8, 16, 12, 0.28)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+
+      PHOTO_CACHE[key] = canvas.toDataURL('image/jpeg', 0.9);
+      return PHOTO_CACHE[key];
+    }
+
+    function getCuteCartoonDrinkSVG(drinkId, opts = {}) {
+      const photoUrl = getHandHeldPhotoDataURL(drinkId, opts);
+      return `<img src="${photoUrl}" alt="${drinkId} BrewKita cup" class="w-full h-full object-cover object-center block select-none" />`;
+    }
+
+    // =========================================================================
+    // 5. MENU DATA (8 BEVERAGES, RM PRICES, MOOD TAGS)
+    // =========================================================================
+    const MENU_ITEMS = [
+      {
+        id: 'iced-americano',
+        name: 'Iced Americano',
+        description: 'Espresso with cold water',
+        price: 6.90,
+        category: 'coffee',
+        mood: 'boost',
+        bestSeller: true,
+        badge: 'Classic',
+        defaultTemp: 'Iced',
+        hasMilk: false
+      },
+      {
+        id: 'iced-latte',
+        name: 'Iced Latte',
+        description: 'Espresso combined with fresh milk',
+        price: 8.90,
+        category: 'coffee',
+        mood: 'cozy',
+        bestSeller: true,
+        badge: 'Signature',
+        defaultTemp: 'Iced',
+        hasMilk: true
+      },
+      {
+        id: 'caramel-macchiato',
+        name: 'Caramel Macchiato',
+        description: 'Espresso with milk and caramel flavour',
+        price: 10.90,
+        category: 'coffee',
+        mood: 'sweet',
+        bestSeller: true,
+        badge: 'Best Seller',
+        defaultTemp: 'Iced',
+        hasMilk: true
+      },
+      {
+        id: 'mocha',
+        name: 'Mocha',
+        description: 'Coffee combined with chocolate and milk',
+        price: 10.90,
+        category: 'coffee',
+        mood: 'boost',
+        bestSeller: false,
+        badge: 'Barista Pick',
+        defaultTemp: 'Iced',
+        hasMilk: true
+      },
+      {
+        id: 'cappuccino',
+        name: 'Cappuccino',
+        description: 'Espresso with steamed milk and foam',
+        price: 9.90,
+        category: 'coffee',
+        mood: 'cozy',
+        bestSeller: false,
+        badge: 'Hot Classic',
+        defaultTemp: 'Hot',
+        hasMilk: true
+      },
+      {
+        id: 'chocolate-latte',
+        name: 'Chocolate Latte',
+        description: 'Rich chocolate milk beverage',
+        price: 9.90,
+        category: 'non-coffee',
+        mood: 'cozy',
+        bestSeller: false,
+        badge: 'Non-Coffee',
+        defaultTemp: 'Iced',
+        hasMilk: true
+      },
+      {
+        id: 'matcha-latte',
+        name: 'Matcha Latte',
+        description: 'Matcha combined with milk',
+        price: 10.90,
+        category: 'non-coffee',
+        mood: 'matcha',
+        bestSeller: true,
+        badge: 'Uji Matcha',
+        defaultTemp: 'Iced',
+        hasMilk: true
+      },
+      {
+        id: 'strawberry-milk',
+        name: 'Strawberry Milk',
+        description: 'Refreshing strawberry-flavoured milk',
+        price: 8.90,
+        category: 'non-coffee',
+        mood: 'sweet',
+        bestSeller: true,
+        badge: 'Refreshing',
+        defaultTemp: 'Iced',
+        hasMilk: true
+      }
+    ];
+
+    // =========================================================================
+    // 6. MOUNT AUSTIN, JOHOR BAHRU LOCATIONS & OUTLETS
+    // =========================================================================
+    const JB_DELIVERY_ADDRESSES = [
+      { id: 'jb1', label: 'Taman Mount Austin', text: 'No. 15, Jalan Austin Heights 3/5, Taman Mount Austin, 81100 Johor Bahru' },
+      { id: 'jb2', label: 'Sunway College JB', text: 'Jalan Austin Heights Utama, Taman Mount Austin, 81100 Johor Bahru' },
+      { id: 'jb3', label: 'Eco Cascadia', text: 'Jalan Eco Cascadia 2/1, Taman Setia Eco Cascadia, 81100 Johor Bahru' },
+      { id: 'jb4', label: 'Taman Daya', text: 'Jalan Sagu 18, Taman Daya, 81100 Johor Bahru, Johor' },
+      { id: 'jb5', label: 'Toppen / Tebrau', text: 'No. 33A, Jalan Harmonium, Taman Desa Tebrau, 81100 Johor Bahru' }
+    ];
+
+    const BREWKITA_JB_OUTLETS = [
+      {
+        id: 'ma-flagship',
+        name: 'BrewKita Flagship @ Mount Austin',
+        address: 'No. 28, Jalan Austin Heights 8/2, Taman Mount Austin, 81100 Johor Bahru',
+        dist: '0.6 km • Ready in 10 mins'
+      },
+      {
+        id: 'ma-central',
+        name: 'BrewKita Austin Boulevard',
+        address: 'Jalan Mutiara Emas Utama, Taman Mount Austin, 81100 Johor Bahru',
+        dist: '1.4 km • Ready in 12 mins'
+      }
+    ];
+
+    const DEFAULT_VOUCHERS = [
+      { code: 'AUSTIN15', title: '15% OFF Mount Austin Launch', desc: 'Valid on all BrewKita JB orders', type: 'percent', value: 15, minSpend: 0 },
+      { code: 'FREEDELJB', title: 'Free Johor Bahru Delivery', desc: 'Save RM3.50 delivery fee in JB', type: 'freedel', value: 3.50, minSpend: 0 },
+      { code: 'JOMBREW', title: 'RM3.00 OFF', desc: 'Minimum spend RM15.00', type: 'fixed', value: 3.00, minSpend: 15 }
+    ];
+
+    // =========================================================================
+    // 7. APP STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'brewkita_kawaii_mount_austin_v2';
+
+    function getDefaultState() {
+      return {
+        screen: 'splash', // splash | auth | main | cart | tracking
+        activeTab: 'home', // home | favorites | orders | rewards | profile
+        authMode: 'login',
+        user: {
+          loggedIn: false,
+          name: 'Nabil Hafiq',
+          phone: '+60 12-789 4321',
+          email: 'nabilhafiq8@gmail.com',
+          isGuest: false
+        },
+        orderMode: 'delivery',
+        deliveryTime: 'asap',
+        scheduledSlot: 'Today, 3:30 PM',
+        selectedAddress: JB_DELIVERY_ADDRESSES[0].text,
+        savedAddresses: [...JB_DELIVERY_ADDRESSES],
+        selectedOutlet: BREWKITA_JB_OUTLETS[0],
+        searchQuery: '',
+        categoryFilter: 'all',
+        moodFilter: 'all',
+        favorites: ['iced-latte', 'matcha-latte'],
+        cart: [],
+        appliedVoucher: null,
+        userVouchers: [...DEFAULT_VOUCHERS],
+        paymentMethod: 'tng',
+        points: 110,
+        stamps: 5,
+        spunToday: false,
+        activeOrderId: null,
+        ordersSubTab: 'active',
+        orders: [
+          {
+            id: 'BK-JB-8492',
+            date: 'Dec 16, 2026 • 11:15 AM',
+            mode: 'delivery',
+            address: 'No. 15, Jalan Austin Heights 3/5, Taman Mount Austin, 81100 Johor Bahru',
+            payment: "Touch 'n Go eWallet",
+            statusStep: 4,
+            items: [
+              {
+                drinkId: 'iced-latte',
+                name: 'Iced Latte',
+                qty: 1,
+                unitPrice: 8.90,
+                opts: { temp: 'Iced' },
+                tags: ['Regular', 'Iced', '75% Sugar', 'Normal Ice', 'Fresh Milk']
+              },
+              {
+                drinkId: 'matcha-latte',
+                name: 'Matcha Latte',
+                qty: 1,
+                unitPrice: 10.90,
+                opts: { temp: 'Iced' },
+                tags: ['Regular', 'Iced', '100% Sugar', 'Normal Ice', 'Fresh Milk']
+              }
+            ],
+            subtotal: 19.80,
+            deliveryFee: 3.50,
+            discount: 0,
+            total: 23.30
+          }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let splashTimer = null;
+    let autoSimTimer = null;
+    let autoSimActive = false;
+    let isFullView = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...getDefaultState(),
+          ...parsed,
+          screen: parsed.user && parsed.user.loggedIn ? 'main' : 'splash'
+        };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function formatRM(n) { return 'RM' + Number(n || 0).toFixed(2); }
+
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'bg-red-600' : 'bg-espresso';
+      el.className = `${bg} text-cream text-xs font-bold px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 animate-fade-in max-w-[92%]`;
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-red-200' : 'bg-gold'} shrink-0"></span><span>${msg}</span>`;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    function toggleFullView() {
+      isFullView = !isFullView;
+      document.getElementById('phoneFrame').classList.toggle('full-view', isFullView);
+      document.getElementById('desktopWrapper').classList.toggle('full-view-wrap', isFullView);
+      document.getElementById('viewToggleText').textContent = isFullView ? 'Mobile Frame' : 'Full View';
+    }
+
+    // =========================================================================
+    // 8. CART TOTALS & MAIN RENDER CONTROLLER
+    // =========================================================================
+    function getCartTotals() {
+      const subtotal = state.cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+      const count = state.cart.reduce((s, i) => s + i.qty, 0);
+      const deliveryFee = state.orderMode === 'delivery' && count > 0 ? 3.50 : 0;
+      let discount = 0;
+
+      if (state.appliedVoucher && count > 0) {
+        const v = state.appliedVoucher;
+        if (subtotal >= (v.minSpend || 0)) {
+          if (v.type === 'percent') discount = +(subtotal * (v.value / 100)).toFixed(2);
+          else if (v.type === 'fixed') discount = Math.min(subtotal, v.value);
+          else if (v.type === 'freedel') discount = deliveryFee;
+        }
+      }
+      const total = Math.max(0, subtotal + deliveryFee - discount);
+      return { subtotal, count, deliveryFee, discount, total };
+    }
+
+    function render() {
+      const root = document.getElementById('appRoot');
+      if (state.screen === 'splash') {
+        root.innerHTML = renderSplashScreen();
+        startSplashTimer();
+      } else if (state.screen === 'auth') {
+        root.innerHTML = renderAuthScreen();
+      } else if (state.screen === 'cart') {
+        root.innerHTML = renderCartScreen();
+      } else if (state.screen === 'tracking') {
+        root.innerHTML = renderTrackingScreen();
+      } else {
+        root.innerHTML = renderMainShell();
+      }
+      saveState();
+    }
+
+    function startSplashTimer() {
+      if (splashTimer) clearTimeout(splashTimer);
+      splashTimer = setTimeout(() => {
+        if (state.screen === 'splash') {
+          state.screen = state.user.loggedIn ? 'main' : 'auth';
+          render();
+        }
+      }, 1900);
+    }
+
+    // =========================================================================
+    // 9. SPLASH SCREEN
+    // =========================================================================
+    function renderSplashScreen() {
+      return `
+        <div class="flex-1 flex flex-col justify-between relative overflow-hidden bg-gradient-to-b from-[#FFF6EB] via-[#FDF9F3] to-[#F3E4D2]">
+          <div class="pt-7 px-6 text-center">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-espresso/10 text-espresso text-[10px] font-extrabold uppercase tracking-widest">
+              📍 Mount Austin • Johor Bahru
+            </span>
+          </div>
+
+          <div class="flex flex-col items-center text-center px-6">
+            <div class="w-48 h-60 rounded-[36px] overflow-hidden shadow-2xl border-4 border-white mb-3 animate-float bg-[#16291D]">
+              ${getCuteCartoonDrinkSVG('iced-latte')}
+            </div>
+            <div class="-mt-1">
+              ${getAuthenticBrewKitaLogo(148, '#23140E', true)}
+            </div>
+            <p class="text-xs font-bold text-mocha max-w-[240px] mt-1">
+              Freshly Brewed Coffee & Milk Beverages Delivered Across JB
+            </p>
+            <div class="w-44 h-2 bg-espresso/10 rounded-full overflow-hidden mt-5">
+              <div class="h-full bg-caramel rounded-full splash-bar"></div>
+            </div>
+          </div>
+
+          <div class="p-6">
+            <button onclick="playChime('pop'); state.screen='auth'; render();" class="w-full py-3.5 rounded-2xl bg-espresso hover:bg-roast text-cream font-extrabold text-sm shadow-xl transition active:scale-[0.98]">
+              Order Fresh Brews →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. SIGN-IN & REGISTER SCREEN
+    // =========================================================================
+    function renderAuthScreen() {
+      const isLogin = state.authMode === 'login';
+
+      return `
+        <div class="flex-1 flex flex-col overflow-y-auto no-scrollbar bg-latte">
+          <!-- Trio Header -->
+          <div class="bg-gradient-to-b from-[#FCECD9] to-latte pt-4 pb-10 px-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-3 py-1 rounded-full bg-white/90 text-espresso text-[10px] font-extrabold shadow-sm">
+                📍 Mount Austin, JB
+              </span>
+              <button onclick="continueAsGuest()" class="px-3 py-1 rounded-full bg-espresso text-cream text-[11px] font-bold shadow-sm">
+                Skip to Menu →
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 max-w-[300px] mx-auto">
+              <div class="aspect-[4/5] rounded-2xl overflow-hidden shadow-md border-2 border-white -rotate-3 animate-float bg-[#16291D]">
+                ${getCuteCartoonDrinkSVG('iced-americano')}
+              </div>
+              <div class="aspect-[4/5] rounded-2xl overflow-hidden shadow-lg border-2 border-white scale-105 z-10 bg-[#16291D]">
+                ${getCuteCartoonDrinkSVG('matcha-latte')}
+              </div>
+              <div class="aspect-[4/5] rounded-2xl overflow-hidden shadow-md border-2 border-white rotate-3 animate-float bg-[#16291D]">
+                ${getCuteCartoonDrinkSVG('iced-latte')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Auth Form Card -->
+          <div class="px-5 -mt-6 relative z-10 pb-8">
+            <div class="bg-white rounded-[32px] p-5 shadow-xl border border-espresso/5">
+              <div class="flex flex-col items-center text-center mb-4">
+                ${getAuthenticBrewKitaLogo(98, '#23140E', false)}
+                <p class="text-[11px] font-semibold text-mocha mt-0.5">Flagship Café • Jalan Austin Heights 8/2, JB</p>
+              </div>
+
+              <!-- Sign In / Create Account Toggle -->
+              <div class="grid grid-cols-2 bg-latte p-1 rounded-2xl mb-4">
+                <button onclick="playChime('pop'); state.authMode='login'; render();" class="py-2 text-xs font-extrabold rounded-xl transition ${isLogin ? 'bg-espresso text-cream shadow-sm' : 'text-mocha'}">
+                  Sign In
+                </button>
+                <button onclick="playChime('pop'); state.authMode='register'; render();" class="py-2 text-xs font-extrabold rounded-xl transition ${!isLogin ? 'bg-espresso text-cream shadow-sm' : 'text-mocha'}">
+                  Create Account
+                </button>
+              </div>
+
+              <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
+                ${!isLogin ? `
+                  <div>
+                    <label class="block text-[11px] font-bold text-mocha mb-1">Full Name</label>
+                    <input id="authName" type="text" required placeholder="e.g. Nabil Hafiq" class="w-full px-3.5 py-2.5 rounded-xl bg-latte border border-espresso/10 text-xs font-semibold focus:outline-none focus:border-caramel" />
+                  </div>
+                ` : ''}
+
+                <div>
+                  <label class="block text-[11px] font-bold text-mocha mb-1">Email or Malaysian Phone Number</label>
+                  <input id="authEmail" type="text" required value="${isLogin ? 'nabilhafiq8@gmail.com' : ''}" placeholder="nabilhafiq8@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-latte border border-espresso/10 text-xs font-semibold focus:outline-none focus:border-caramel" />
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="text-[11px] font-bold text-mocha">Password</label>
+                    ${isLogin ? `<button type="button" onclick="showToast('Password reset link sent to nabilhafiq8@gmail.com!')" class="text-[10px] font-bold text-caramel">Forgot Password?</button>` : ''}
+                  </div>
+                  <input id="authPass" type="password" required value="${isLogin ? '••••••••••••' : ''}" placeholder="Enter your password" class="w-full px-3.5 py-2.5 rounded-xl bg-latte border border-espresso/10 text-xs font-semibold focus:outline-none focus:border-caramel" />
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-espresso hover:bg-roast text-cream font-extrabold text-sm shadow-lg transition active:scale-[0.98] mt-1">
+                  ${isLogin ? 'Sign In to BrewKita' : 'Register & Claim 100 BrewPoints'}
+                </button>
+              </form>
+
+              <div class="relative my-4 flex items-center justify-center">
+                <div class="border-t border-espresso/10 w-full"></div>
+                <span class="bg-white px-3 text-[10px] text-mocha/70 font-bold uppercase tracking-wider">Or continue with</span>
+                <div class="border-t border-espresso/10 w-full"></div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 mb-3">
+                <button type="button" onclick="socialSignIn('Google')" class="py-2.5 px-3 rounded-xl bg-latte hover:bg-cream border border-espresso/10 text-xs font-bold text-espresso flex items-center justify-center gap-2 transition">
+                  <span class="font-extrabold text-red-500">G</span> Google
+                </button>
+                <button type="button" onclick="socialSignIn('Apple')" class="py-2.5 px-3 rounded-xl bg-latte hover:bg-cream border border-espresso/10 text-xs font-bold text-espresso flex items-center justify-center gap-2 transition">
+                  <span></span> Apple ID
+                </button>
+              </div>
+
+              <button type="button" onclick="continueAsGuest()" class="w-full py-2 rounded-xl text-mocha hover:text-espresso font-bold text-xs transition">
+                Continue as Guest
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const nameEl = document.getElementById('authName');
+      const emailEl = document.getElementById('authEmail');
+      const isRegister = state.authMode === 'register';
+
+      state.user.loggedIn = true;
+      state.user.isGuest = false;
+
+      if (nameEl && nameEl.value.trim()) {
+        state.user.name = nameEl.value.trim();
+      } else if (emailEl && emailEl.value.includes('nabilhafiq8')) {
+        state.user.name = 'Nabil Hafiq';
+      }
+
+      if (emailEl && emailEl.value.trim()) {
+        state.user.email = emailEl.value.trim();
+      }
+
+      if (isRegister) {
+        state.points += 100;
+        state.stamps = Math.min(8, state.stamps + 1);
+        launchConfetti();
+        playChime('win');
+        showToast(`Account created for ${state.user.name}! +100 BrewPoints 🎉`);
+      } else {
+        playChime('pop');
+        showToast(`Welcome back to Mount Austin, ${state.user.name}! ☕`);
+      }
+
+      state.screen = 'main';
+      state.activeTab = 'home';
+      render();
+    }
+
+    function socialSignIn(provider) {
+      state.user.loggedIn = true;
+      state.user.isGuest = false;
+      state.user.name = 'Nabil Hafiq';
+      state.user.email = 'nabilhafiq8@gmail.com';
+      state.screen = 'main';
+      state.activeTab = 'home';
+      playChime('pop');
+      showToast(`Signed in as Nabil Hafiq via ${provider}!`);
+      render();
+    }
+
+    function continueAsGuest() {
+      state.user.loggedIn = true;
+      state.user.isGuest = true;
+      state.user.name = 'Guest Customer';
+      state.screen = 'main';
+      state.activeTab = 'home';
+      playChime('pop');
+      showToast('Browsing BrewKita Mount Austin Menu');
+      render();
+    }
+
+    // =========================================================================
+    // 11. MAIN APP SHELL (5 NAVIGATION TABS + FLOATING BASKET BAR)
+    // =========================================================================
+    function renderMainShell() {
+      const totals = getCartTotals();
+      const activeOrdersCount = state.orders.filter(o => o.statusStep < 4).length;
+
+      let content = '';
+      if (state.activeTab === 'home') content = renderHomeTab();
+      else if (state.activeTab === 'favorites') content = renderFavoritesTab();
+      else if (state.activeTab === 'orders') content = renderOrdersTab();
+      else if (state.activeTab === 'rewards') content = renderRewardsTab();
+      else if (state.activeTab === 'profile') content = renderProfileTab();
+
+      return `
+        <div class="flex-1 flex flex-col overflow-hidden relative">
+          <div class="flex-1 overflow-y-auto no-scrollbar pb-28">
+            ${content}
+          </div>
+
+          <!-- Floating Basket Summary Pill -->
+          ${(state.activeTab === 'home' || state.activeTab === 'favorites') && totals.count > 0 ? `
+            <div class="absolute bottom-[74px] left-4 right-4 z-30 animate-fade-in">
+              <button onclick="playChime('pop'); state.screen='cart'; render();" class="w-full bg-espresso hover:bg-roast text-cream rounded-2xl px-4 py-3 shadow-2xl border border-gold/30 flex items-center justify-between transition active:scale-[0.98]">
+                <div class="flex items-center gap-3">
+                  <span class="w-8 h-8 rounded-xl bg-caramel text-white font-extrabold text-xs flex items-center justify-center shadow-sm">${totals.count}</span>
+                  <div class="text-left">
+                    <div class="text-xs font-extrabold leading-tight">View Your Basket</div>
+                    <div class="text-[10px] text-cream/75">${totals.count} ${totals.count === 1 ? 'cup' : 'cups'} • ${state.orderMode === 'delivery' ? 'Mount Austin Delivery' : 'Self-Pickup'}</div>
+                  </div>
+                </div>
+                <div class="font-cute font-bold text-sm text-gold">${formatRM(totals.total)} →</div>
+              </button>
+            </div>
+          ` : ''}
+
+          <!-- Bottom Navigation Bar -->
+          <nav class="h-[66px] bg-white border-t border-espresso/10 px-2 flex items-center justify-around shrink-0 z-30">
+            ${renderNavBtn('home', 'Home', `<path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>`)}
+            ${renderNavBtn('favorites', 'Favorites', `<path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>`, state.favorites.length)}
+            ${renderNavBtn('orders', 'Orders', `<path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>`, activeOrdersCount)}
+            ${renderNavBtn('rewards', 'Rewards', `<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/>`)}
+            ${renderNavBtn('profile', 'Profile', `<path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>`)}
+          </nav>
+        </div>
+      `;
+    }
+
+    function renderNavBtn(tab, label, pathD, badge = 0) {
+      const active = state.activeTab === tab;
+      return `
+        <button onclick="switchTab('${tab}')" class="relative flex flex-col items-center justify-center w-14 py-1.5 rounded-2xl transition ${active ? 'text-espresso' : 'text-mocha/55 hover:text-mocha'}">
+          <div class="relative">
+            <svg class="w-5 h-5 ${active ? 'scale-110' : ''} transition-transform" fill="${active && tab === 'favorites' ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="${active ? '2.4' : '1.9'}" viewBox="0 0 24 24">${pathD}</svg>
+            ${badge > 0 ? `<span class="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-caramel text-white text-[9px] font-extrabold flex items-center justify-center">${badge}</span>` : ''}
+          </div>
+          <span class="text-[10px] mt-1 ${active ? 'font-extrabold' : 'font-medium'}">${label}</span>
+          ${active ? `<span class="w-1 h-1 rounded-full bg-caramel mt-0.5"></span>` : ''}
+        </button>
+      `;
+    }
+
+    function switchTab(tab) {
+      playChime('pop');
+      state.activeTab = tab;
+      state.screen = 'main';
+      render();
+    }
+
+    // =========================================================================
+    // 12. HOME TAB (LUCKY SPIN WHEEL, MOOD BAR & MENU CARDS)
+    // =========================================================================
+    function renderHomeTab() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = MENU_ITEMS.filter(item => {
+        const matchQ = !q || item.name.toLowerCase().includes(q) || item.description.toLowerCase().includes(q);
+        const matchCat =
+          state.categoryFilter === 'all' ||
+          (state.categoryFilter === 'best' && item.bestSeller) ||
+          item.category === state.categoryFilter;
+        const matchMood = state.moodFilter === 'all' || item.mood === state.moodFilter;
+        return matchQ && matchCat && matchMood;
+      });
+      const activeOrder = state.orders.find(o => o.statusStep < 4);
+
+      return `
+        <!-- Sticky Top Header -->
+        <div class="sticky top-0 z-20 bg-latte/95 backdrop-blur-md px-4 pt-3 pb-3 border-b border-espresso/5">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="bg-white rounded-2xl px-2 py-1 border border-espresso/10 shadow-sm">
+                ${getAuthenticBrewKitaLogo(40, '#23140E', false)}
+              </div>
+              <button onclick="openAddressModal()" class="text-left min-w-0 group">
+                <div class="text-[10px] font-extrabold text-forest uppercase tracking-wider flex items-center gap-1">
+                  <span>📍 ${state.orderMode === 'delivery' ? 'Delivering to JB' : 'Pickup • Mount Austin'}</span>
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                </div>
+                <div class="text-xs font-extrabold text-espresso truncate max-w-[175px] group-hover:text-caramel transition">
+                  ${state.orderMode === 'delivery' ? state.selectedAddress : state.selectedOutlet.name}
+                </div>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="openSpinWheelModal()" class="px-2.5 py-2 rounded-xl bg-gradient-to-r from-caramel to-gold text-espresso font-extrabold text-[11px] shadow-sm flex items-center gap-1 transition active:scale-95" title="Lucky Brew Spin">
+                <span>🎡</span>
+                <span>Spin</span>
+              </button>
+              <button onclick="openNotificationsModal()" class="relative w-9 h-9 rounded-xl bg-white border border-espresso/10 flex items-center justify-center text-espresso shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                <span class="absolute top-1.5 right-2 w-2 h-2 rounded-full bg-caramel"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Delivery / Self-Pickup Toggle -->
+          <div class="grid grid-cols-2 bg-white p-1 rounded-2xl border border-espresso/10 shadow-sm">
+            <button onclick="playChime('pop'); state.orderMode='delivery'; render();" class="py-1.5 rounded-xl text-xs font-extrabold transition ${state.orderMode === 'delivery' ? 'bg-espresso text-cream shadow-sm' : 'text-mocha'}">
+              🛵 Mount Austin Delivery
+            </button>
+            <button onclick="playChime('pop'); state.orderMode='pickup'; render();" class="py-1.5 rounded-xl text-xs font-extrabold transition ${state.orderMode === 'pickup' ? 'bg-espresso text-cream shadow-sm' : 'text-mocha'}">
+              🏪 Store Self-Pickup
+            </button>
+          </div>
+        </div>
+
+        <div class="px-4 pt-3 space-y-4">
+          <!-- Active Order Live Banner -->
+          ${activeOrder ? `
+            <div onclick="openTrackingScreen('${activeOrder.id}')" class="cursor-pointer bg-gradient-to-r from-forest/15 to-caramel/15 border border-forest/30 rounded-2xl p-3 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-espresso text-gold flex items-center justify-center text-base shadow-sm">🛵</div>
+                <div>
+                  <div class="text-xs font-extrabold text-espresso">Order #${activeOrder.id} In Progress</div>
+                  <div class="text-[11px] font-semibold text-mocha">${getStepLabel(activeOrder.statusStep, activeOrder.mode)}</div>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold text-espresso bg-white px-3 py-1.5 rounded-xl shadow-sm">Live Map →</span>
+            </div>
+          ` : ''}
+
+          <!-- Hero Promo Banner Carousel -->
+          <div class="flex gap-3 overflow-x-auto no-scrollbar snap-x -mx-4 px-4">
+            <div class="snap-center shrink-0 w-[88%] rounded-3xl overflow-hidden bg-gradient-to-r from-espresso via-roast to-[#4C2A1A] text-cream shadow-lg relative h-36 flex items-center justify-between p-4">
+              <div class="max-w-[63%] z-10">
+                <span class="inline-block text-[9px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-gold text-espresso mb-1.5">Mount Austin Special</span>
+                <h3 class="font-cute font-bold text-base leading-snug">15% OFF Your Order</h3>
+                <p class="text-[11px] text-cream/85 mt-0.5">Code <strong class="text-gold">AUSTIN15</strong> at checkout.</p>
+                <button onclick="quickApplyPromo('AUSTIN15')" class="mt-2 text-[11px] font-extrabold bg-white text-espresso px-3 py-1 rounded-xl shadow-sm active:scale-95">Apply AUSTIN15</button>
+              </div>
+              <div class="w-24 h-28 rounded-2xl overflow-hidden border-2 border-white/25 shadow-md shrink-0 animate-float">
+                ${getCuteCartoonDrinkSVG('caramel-macchiato')}
+              </div>
+            </div>
+
+            <div class="snap-center shrink-0 w-[88%] rounded-3xl overflow-hidden bg-gradient-to-r from-forest to-[#326B4A] text-white shadow-lg relative h-36 flex items-center justify-between p-4">
+              <div class="max-w-[63%] z-10">
+                <span class="inline-block text-[9px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/20 mb-1.5">Daily Lucky Wheel</span>
+                <h3 class="font-cute font-bold text-base leading-snug">Spin & Win Free Treats</h3>
+                <p class="text-[11px] text-white/85 mt-0.5">Win up to 20% OFF or +100 BrewPoints!</p>
+                <button onclick="openSpinWheelModal()" class="mt-2 text-[11px] font-extrabold bg-gold text-espresso px-3 py-1 rounded-xl shadow-sm active:scale-95">🎡 Spin Now</button>
+              </div>
+              <div class="w-24 h-28 rounded-2xl overflow-hidden border-2 border-white/25 shadow-md shrink-0 animate-float">
+                ${getCuteCartoonDrinkSVG('matcha-latte')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Brew Mood Selector -->
+          <div class="bg-white rounded-3xl p-3 border border-espresso/5 shadow-sm">
+            <div class="flex items-center justify-between mb-2 px-1">
+              <span class="text-[11px] font-extrabold text-espresso">✨ Pick Your Brew Mood</span>
+              ${state.moodFilter !== 'all' ? `<button onclick="state.moodFilter='all'; render();" class="text-[10px] font-bold text-caramel">Show All</button>` : ''}
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              ${[
+                { id: 'boost', emoji: '⚡', label: 'Boost' },
+                { id: 'cozy', emoji: '🧸', label: 'Cozy' },
+                { id: 'matcha', emoji: '🍵', label: 'Matcha' },
+                { id: 'sweet', emoji: '🍓', label: 'Sweet' }
+              ].map(m => `
+                <button onclick="playChime('pop'); state.moodFilter=(state.moodFilter==='${m.id}'?'all':'${m.id}'); render();" class="py-2 px-1 rounded-2xl border text-center transition ${state.moodFilter === m.id ? 'border-espresso bg-espresso text-cream shadow-sm' : 'border-espresso/10 bg-latte text-espresso hover:bg-cream'}">
+                  <div class="text-sm">${m.emoji}</div>
+                  <div class="text-[10px] font-extrabold mt-0.5">${m.label}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Search Bar -->
+          <div class="relative">
+            <svg class="w-4 h-4 text-mocha/60 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input type="text" value="${state.searchQuery}" oninput="state.searchQuery=this.value; render();" placeholder="Search Iced Latte, Caramel Macchiato, Matcha..." class="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-white border border-espresso/10 text-xs font-medium text-espresso placeholder:text-mocha/50 focus:outline-none focus:border-caramel shadow-sm" />
+            ${state.searchQuery ? `<button onclick="state.searchQuery=''; render();" class="absolute right-3 top-1/2 -translate-y-1/2 text-mocha/60 text-xs font-bold">✕</button>` : ''}
+          </div>
+
+          <!-- Category Pills -->
+          <div class="flex gap-2 overflow-x-auto no-scrollbar">
+            ${[
+              { id: 'all', label: 'All Menu (8)' },
+              { id: 'coffee', label: '☕ Coffee-Based' },
+              { id: 'non-coffee', label: '🍵 Non-Coffee' },
+              { id: 'best', label: '🔥 Best Sellers' }
+            ].map(c => `
+              <button onclick="playChime('pop'); state.categoryFilter='${c.id}'; render();" class="shrink-0 px-3.5 py-2 rounded-2xl text-xs font-bold transition ${state.categoryFilter === c.id ? 'bg-espresso text-cream shadow-sm' : 'bg-white text-mocha border border-espresso/10'}">
+                ${c.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- 2-Column Menu Grid -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-cute font-bold text-base text-espresso">Handcrafted Menu (${filtered.length})</h2>
+              <span class="text-[10px] font-bold text-forest">BrewKita Mount Austin</span>
+            </div>
+
+            ${filtered.length === 0 ? `
+              <div class="bg-white rounded-3xl p-8 text-center border border-espresso/5">
+                <div class="text-3xl mb-2">☕</div>
+                <div class="text-xs font-bold text-espresso">No beverages matched your filter</div>
+                <button onclick="state.searchQuery=''; state.categoryFilter='all'; state.moodFilter='all'; render();" class="mt-2 text-xs font-bold text-caramel underline">Reset All Filters</button>
+              </div>
+            ` : `
+              <div class="grid grid-cols-2 gap-3">
+                ${filtered.map(item => renderCuteMenuCard(item)).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCuteMenuCard(item) {
+      const isFav = state.favorites.includes(item.id);
+      return `
+        <div onclick="openCustomizeModal('${item.id}')" class="cursor-pointer bg-white rounded-3xl p-2.5 border border-espresso/5 shadow-sm hover:shadow-md transition flex flex-col justify-between group">
+          <div>
+            <div class="relative aspect-[4/4.8] w-full rounded-2xl overflow-hidden mb-2.5 bg-[#16291D]">
+              <div class="w-full h-full group-hover:scale-105 transition-transform duration-300">
+                ${getCuteCartoonDrinkSVG(item.id)}
+              </div>
+              <span class="absolute top-2 left-2 text-[9px] font-extrabold px-2 py-0.5 rounded-lg bg-white/90 text-espresso shadow-sm">${item.badge}</span>
+              <button onclick="event.stopPropagation(); toggleFavorite('${item.id}')" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/90 flex items-center justify-center shadow-sm transition active:scale-90">
+                <span class="text-xs ${isFav ? 'text-red-500' : 'text-mocha/50'}">${isFav ? '❤️' : '🤍'}</span>
+              </button>
+            </div>
+            <h3 class="font-cute font-bold text-[13px] text-espresso leading-snug px-0.5">${item.name}</h3>
+            <p class="text-[10px] text-mocha/85 line-clamp-2 mt-0.5 leading-snug px-0.5">${item.description}</p>
+          </div>
+          <div class="flex items-center justify-between mt-3 pt-2 border-t border-espresso/5 px-0.5">
+            <span class="font-cute font-bold text-sm text-espresso">${formatRM(item.price)}</span>
+            <button onclick="event.stopPropagation(); quickAddDrink('${item.id}')" class="w-8 h-8 rounded-xl bg-espresso hover:bg-caramel text-cream font-bold text-base flex items-center justify-center shadow-sm transition active:scale-90">+</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleFavorite(id) {
+      playChime('pop');
+      const idx = state.favorites.indexOf(id);
+      if (idx >= 0) {
+        state.favorites.splice(idx, 1);
+        showToast('Removed from Favorites');
+      } else {
+        state.favorites.push(id);
+        showToast('Saved to Favorites ❤️');
+      }
+      render();
+    }
+
+    function quickApplyPromo(code) {
+      playChime('pop');
+      const found = state.userVouchers.find(v => v.code === code);
+      if (found) {
+        state.appliedVoucher = found;
+        showToast(`Promo code ${code} applied!`);
+        saveState();
+      }
+    }
+
+    function quickAddDrink(drinkId) {
+      playChime('pop');
+      const d = MENU_ITEMS.find(x => x.id === drinkId);
+      if (!d) return;
+      const tags = ['Regular', d.defaultTemp, '100% Sugar'];
+      if (d.defaultTemp === 'Iced') tags.push('Normal Ice');
+      if (d.hasMilk) tags.push('Fresh Milk');
+      state.cart.push({
+        cartId: 'c_' + Date.now() + Math.random().toString(36).slice(2, 6),
+        drinkId: d.id,
+        name: d.name,
+        qty: 1,
+        unitPrice: d.price,
+        opts: { temp: d.defaultTemp },
+        tags
+      });
+      showToast(`${d.name} added to basket! ☕`);
+      render();
+    }
+
+    // =========================================================================
+    // 13. INTERACTIVE LUCKY BREW SPIN-TO-WIN WHEEL MODAL
+    // =========================================================================
+    let isSpinning = false;
+    let currentWheelRotation = 0;
+
+    function openSpinWheelModal() {
+      playChime('pop');
+      const slices = [
+        { label: '15% OFF', color: '#23140E', text: '#F2B84B', type: 'voucher', code: 'AUSTIN15', title: '15% OFF Mount Austin', vType: 'percent', val: 15 },
+        { label: '+50 PTS', color: '#D47F2A', text: '#FFFFFF', type: 'points', val: 50 },
+        { label: 'FREE DEL', color: '#255238', text: '#FFFFFF', type: 'voucher', code: 'FREEDELJB', title: 'Free JB Delivery', vType: 'freedel', val: 3.50 },
+        { label: '20% OFF', color: '#E86384', text: '#FFFFFF', type: 'voucher', code: 'WOW20', title: '20% OFF Lucky Spin', vType: 'percent', val: 20 },
+        { label: '+100 PTS', color: '#689F48', text: '#FFFFFF', type: 'points', val: 100 },
+        { label: 'RM3 OFF', color: '#3D2318', text: '#F2B84B', type: 'voucher', code: 'JOMBREW', title: 'RM3.00 OFF Brew', vType: 'fixed', val: 3.00 }
+      ];
+
+      const gradientStops = slices.map((s, i) => `${s.color} ${i * 60}deg ${(i + 1) * 60}deg`).join(', ');
+
+      openModalHTML(`
+        <div class="bg-white rounded-t-[34px] w-full p-5 animate-slide-up text-center space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-gold/25 text-espresso">Daily Lucky Brew</span>
+            <button onclick="if(!isSpinning) closeModal();" class="w-8 h-8 rounded-full bg-latte text-espresso font-bold text-xs">✕</button>
+          </div>
+
+          <div>
+            <h3 class="font-cute font-bold text-xl text-espresso">Spin & Win BrewKita Rewards! 🎡</h3>
+            <p class="text-xs text-mocha mt-0.5">Tap the center cup to spin for Mount Austin vouchers & BrewPoints</p>
+          </div>
+
+          <!-- Wheel Container -->
+          <div class="relative w-64 h-64 mx-auto my-2 flex items-center justify-center">
+            <!-- Top Pointer -->
+            <div class="absolute -top-3 z-20 w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[20px] border-t-espresso drop-shadow"></div>
+
+            <!-- Spinning Disc -->
+            <div id="luckyWheelDisc" style="background: conic-gradient(${gradientStops}); transform: rotate(${currentWheelRotation}deg); transition: transform 3.4s cubic-bezier(0.17, 0.89, 0.24, 1);" class="w-full h-full rounded-full border-8 border-espresso shadow-2xl relative overflow-hidden">
+              ${slices.map((s, i) => {
+                const angle = i * 60 + 30;
+                return `
+                  <div style="transform: rotate(${angle}deg); transform-origin: 50% 100%;" class="absolute top-2 left-1/2 -translate-x-1/2 h-[112px] flex flex-col items-center">
+                    <span style="color: ${s.text};" class="font-cute font-bold text-[11px] tracking-tight mt-2">${s.label}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Center Spin Trigger Button -->
+            <button id="spinTriggerBtn" onclick="triggerLuckySpin()" class="absolute z-10 w-16 h-16 rounded-full bg-white border-4 border-espresso shadow-xl flex flex-col items-center justify-center active:scale-90 transition">
+              <span class="text-lg leading-none">☕</span>
+              <span class="font-cute font-bold text-[10px] text-espresso mt-0.5">SPIN</span>
+            </button>
+          </div>
+
+          <div id="spinResultBox" class="min-h-[42px] flex items-center justify-center">
+            <span class="text-xs font-bold text-mocha">Good luck, ${state.user.name}! ✨</span>
+          </div>
+        </div>
+      `);
+    }
+
+    function triggerLuckySpin() {
+      if (isSpinning) return;
+      isSpinning = true;
+      playChime('tick');
+
+      const slices = [
+        { label: '15% OFF', type: 'voucher', code: 'AUSTIN15', title: '15% OFF Mount Austin', vType: 'percent', val: 15 },
+        { label: '+50 BrewPoints', type: 'points', val: 50 },
+        { label: 'Free JB Delivery', type: 'voucher', code: 'FREEDELJB', title: 'Free JB Delivery', vType: 'freedel', val: 3.50 },
+        { label: '20% OFF Lucky Spin', type: 'voucher', code: 'WOW20', title: '20% OFF Lucky Spin', vType: 'percent', val: 20 },
+        { label: '+100 BrewPoints', type: 'points', val: 100 },
+        { label: 'RM3.00 OFF', type: 'voucher', code: 'JOMBREW', title: 'RM3.00 OFF Brew', vType: 'fixed', val: 3.00 }
+      ];
+
+      const winIdx = Math.floor(Math.random() * slices.length);
+      const targetSliceCenter = winIdx * 60 + 30;
+      const extraSpins = 5 * 360;
+      const normalizedCurrent = currentWheelRotation % 360;
+      const delta = extraSpins + (360 - targetSliceCenter) - normalizedCurrent;
+      currentWheelRotation += delta;
+
+      const disc = document.getElementById('luckyWheelDisc');
+      if (disc) disc.style.transform = `rotate(${currentWheelRotation}deg)`;
+
+      setTimeout(() => {
+        isSpinning = false;
+        const prize = slices[winIdx];
+        playChime('win');
+        launchConfetti();
+
+        if (prize.type === 'points') {
+          state.points += prize.val;
+          showToast(`You won +${prize.val} BrewPoints! 🎉`);
+        } else {
+          const exists = state.userVouchers.find(v => v.code === prize.code);
+          const vObj = exists || { code: prize.code, title: prize.title, desc: 'Won from Daily Lucky Wheel', type: prize.vType, value: prize.val, minSpend: 0 };
+          if (!exists) state.userVouchers.unshift(vObj);
+          state.appliedVoucher = vObj;
+          showToast(`You won ${prize.label}! Applied to basket (${prize.code})`);
+        }
+
+        saveState();
+        const resBox = document.getElementById('spinResultBox');
+        if (resBox) {
+          resBox.innerHTML = `
+            <div class="bg-forest/15 border border-forest/30 text-forest px-4 py-2 rounded-2xl text-xs font-extrabold animate-pop">
+              🎉 Congrats! You won ${prize.label}!
+            </div>
+          `;
+        }
+      }, 3450);
+    }
+
+    // =========================================================================
+    // 14. DRINK CUSTOMIZER BOTTOM SHEET (LIVE UPDATING CUP)
+    // =========================================================================
+    let customState = null;
+
+    function openCustomizeModal(drinkId) {
+      playChime('pop');
+      const drink = MENU_ITEMS.find(d => d.id === drinkId);
+      if (!drink) return;
+      customState = {
+        drink,
+        size: 'Regular',
+        temp: drink.defaultTemp,
+        sweetness: '100%',
+        ice: 'Normal Ice',
+        milk: 'Fresh Milk',
+        addons: [],
+        notes: '',
+        qty: 1
+      };
+      renderCustomizeModal();
+    }
+
+    function calcCustomUnitPrice() {
+      let p = customState.drink.price;
+      if (customState.size === 'Large') p += 2.00;
+      if (customState.drink.hasMilk) {
+        if (customState.milk === 'Oat Milk' || customState.milk === 'Almond Milk') p += 2.50;
+        else if (customState.milk === 'Soy Milk') p += 2.00;
+      }
+      const addonMap = {
+        'Extra Espresso Shot': 2.50,
+        'Whipped Cream': 2.00,
+        'Caramel Drizzle': 1.50,
+        'Brown Sugar Pearls': 2.00
+      };
+      customState.addons.forEach(a => p += (addonMap[a] || 0));
+      return p;
+    }
+
+    function renderCustomizeModal() {
+      const d = customState.drink;
+      const unitPrice = calcCustomUnitPrice();
+      const totalPrice = unitPrice * customState.qty;
+
+      const liveCupOpts = {
+        temp: customState.temp,
+        whippedCream: customState.addons.includes('Whipped Cream') || d.id === 'mocha',
+        caramelDrizzle: customState.addons.includes('Caramel Drizzle') || d.id === 'caramel-macchiato',
+        extraShot: customState.addons.includes('Extra Espresso Shot'),
+        pearls: customState.addons.includes('Brown Sugar Pearls')
+      };
+
+      openModalHTML(`
+        <div class="bg-white rounded-t-[34px] w-full max-h-[92%] flex flex-col overflow-hidden animate-slide-up shadow-2xl">
+          <div class="px-5 pt-3 pb-2 flex items-center justify-between border-b border-espresso/5 shrink-0">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-forest">BrewKita Mount Austin</span>
+            <div class="w-10 h-1 rounded-full bg-espresso/20"></div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-latte text-espresso font-bold text-xs flex items-center justify-center">✕</button>
+          </div>
+
+          <div class="flex-1 overflow-y-auto no-scrollbar px-5 py-4 space-y-5">
+            <!-- Live Updating BrewKita Cup Preview Card -->
+            <div class="rounded-3xl overflow-hidden border border-espresso/10 shadow-md bg-[#16291D]">
+              <div class="aspect-[4/3.6] w-full overflow-hidden">
+                ${getCuteCartoonDrinkSVG(d.id, liveCupOpts)}
+              </div>
+              <div class="p-3.5 bg-white flex items-center justify-between border-t border-espresso/5">
+                <div>
+                  <h2 class="font-cute font-bold text-base text-espresso">${d.name}</h2>
+                  <p class="text-xs text-mocha">${d.description}</p>
+                </div>
+                <span class="font-cute font-bold text-base text-espresso">${formatRM(unitPrice)}</span>
+              </div>
+            </div>
+
+            <!-- Size -->
+            <div>
+              <div class="text-xs font-extrabold text-espresso mb-2">Cup Size</div>
+              <div class="grid grid-cols-2 gap-2.5">
+                ${[{ id: 'Regular', extra: '+RM0.00' }, { id: 'Large', extra: '+RM2.00' }].map(s => `
+                  <button onclick="playChime('pop'); customState.size='${s.id}'; renderCustomizeModal();" class="p-3 rounded-2xl border text-left transition ${customState.size === s.id ? 'border-espresso bg-espresso/5' : 'border-espresso/10'}">
+                    <div class="text-xs font-extrabold text-espresso">${s.id}</div>
+                    <div class="text-[11px] text-mocha">${s.extra}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Temperature -->
+            <div>
+              <div class="text-xs font-extrabold text-espresso mb-2">Temperature</div>
+              <div class="grid grid-cols-2 gap-2.5">
+                ${['Iced', 'Hot'].map(t => `
+                  <button onclick="playChime('pop'); customState.temp='${t}'; renderCustomizeModal();" class="py-2.5 rounded-2xl border text-xs font-extrabold transition ${customState.temp === t ? 'border-espresso bg-espresso text-cream' : 'border-espresso/10 text-mocha'}">
+                    ${t === 'Iced' ? '🧊 Iced' : '🔥 Hot'}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Sweetness -->
+            <div>
+              <div class="text-xs font-extrabold text-espresso mb-2">Sweetness Level</div>
+              <div class="flex flex-wrap gap-2">
+                ${['0%', '25%', '50%', '75%', '100%'].map(sw => `
+                  <button onclick="playChime('pop'); customState.sweetness='${sw}'; renderCustomizeModal();" class="px-3.5 py-2 rounded-xl border text-xs font-bold transition ${customState.sweetness === sw ? 'border-espresso bg-espresso text-cream' : 'border-espresso/10 text-mocha'}">${sw}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Ice Level -->
+            <div class="${customState.temp === 'Hot' ? 'opacity-45 pointer-events-none' : ''}">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold text-espresso">Ice Level</span>
+                ${customState.temp === 'Hot' ? `<span class="text-[10px] font-bold text-mocha">Not applicable for Hot drinks</span>` : ''}
+              </div>
+              <div class="grid grid-cols-4 gap-1.5">
+                ${['No Ice', 'Less Ice', 'Normal Ice', 'Extra Ice'].map(ic => `
+                  <button onclick="playChime('pop'); customState.ice='${ic}'; renderCustomizeModal();" class="py-2 px-1 rounded-xl border text-[10px] font-bold transition ${customState.ice === ic ? 'border-espresso bg-espresso text-cream' : 'border-espresso/10 text-mocha'}">${ic}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Milk Option -->
+            ${d.hasMilk ? `
+              <div>
+                <div class="text-xs font-extrabold text-espresso mb-2">Milk Choice</div>
+                <div class="grid grid-cols-2 gap-2">
+                  ${[
+                    { name: 'Fresh Milk', extra: '+RM0.00' },
+                    { name: 'Oat Milk', extra: '+RM2.50' },
+                    { name: 'Soy Milk', extra: '+RM2.00' },
+                    { name: 'Almond Milk', extra: '+RM2.50' }
+                  ].map(m => `
+                    <button onclick="playChime('pop'); customState.milk='${m.name}'; renderCustomizeModal();" class="p-2.5 rounded-2xl border text-left transition ${customState.milk === m.name ? 'border-espresso bg-espresso/5' : 'border-espresso/10'}">
+                      <div class="text-xs font-bold text-espresso">${m.name}</div>
+                      <div class="text-[10px] text-mocha">${m.extra}</div>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Toppings & Add-ons -->
+            <div>
+              <div class="text-xs font-extrabold text-espresso mb-2">Add-Ons & Toppings</div>
+              <div class="space-y-2">
+                ${[
+                  { name: 'Extra Espresso Shot', price: '+RM2.50' },
+                  { name: 'Whipped Cream', price: '+RM2.00' },
+                  { name: 'Caramel Drizzle', price: '+RM1.50' },
+                  { name: 'Brown Sugar Pearls', price: '+RM2.00' }
+                ].map(a => {
+                  const checked = customState.addons.includes(a.name);
+                  return `
+                    <button onclick="toggleCustomAddon('${a.name}')" class="w-full p-3 rounded-2xl border flex items-center justify-between transition ${checked ? 'border-caramel bg-caramel/10' : 'border-espresso/10'}">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-5 h-5 rounded-md border flex items-center justify-center text-[11px] font-bold ${checked ? 'bg-espresso border-espresso text-cream' : 'border-espresso/30'}">${checked ? '✓' : ''}</span>
+                        <span class="text-xs font-bold text-espresso">${a.name}</span>
+                      </div>
+                      <span class="text-xs font-bold text-mocha">${a.price}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Barista Instructions -->
+            <div>
+              <div class="text-xs font-extrabold text-espresso mb-1.5">Special Instructions for Barista</div>
+              <textarea oninput="customState.notes=this.value" rows="2" placeholder="e.g. Pack ice separately, less foam..." class="w-full p-3 rounded-2xl bg-latte border border-espresso/10 text-xs focus:outline-none focus:border-caramel">${customState.notes}</textarea>
+            </div>
+          </div>
+
+          <!-- Add to Basket CTA -->
+          <div class="p-4 bg-white border-t border-espresso/10 flex items-center gap-3 shrink-0">
+            <div class="flex items-center gap-2 bg-latte rounded-2xl p-1 border border-espresso/10">
+              <button onclick="playChime('pop'); customState.qty=Math.max(1, customState.qty-1); renderCustomizeModal();" class="w-8 h-8 rounded-xl bg-white text-espresso font-bold shadow-sm">-</button>
+              <span class="w-6 text-center font-extrabold text-sm text-espresso">${customState.qty}</span>
+              <button onclick="playChime('pop'); customState.qty++; renderCustomizeModal();" class="w-8 h-8 rounded-xl bg-white text-espresso font-bold shadow-sm">+</button>
+            </div>
+            <button onclick="confirmAddCustomToCart()" class="flex-1 py-3.5 rounded-2xl bg-espresso hover:bg-roast text-cream font-extrabold text-xs shadow-lg transition active:scale-[0.98]">
+              Add to Basket — ${formatRM(totalPrice)}
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function toggleCustomAddon(name) {
+      playChime('pop');
+      const idx = customState.addons.indexOf(name);
+      if (idx >= 0) customState.addons.splice(idx, 1);
+      else customState.addons.push(name);
+      renderCustomizeModal();
+    }
+
+    function confirmAddCustomToCart() {
+      playChime('pop');
+      const d = customState.drink;
+      const tags = [customState.size, customState.temp, customState.sweetness + ' Sugar'];
+      if (customState.temp === 'Iced') tags.push(customState.ice);
+      if (d.hasMilk) tags.push(customState.milk);
+      customState.addons.forEach(a => tags.push(a));
+      if (customState.notes.trim()) tags.push('Note: ' + customState.notes.trim());
+
+      state.cart.push({
+        cartId: 'c_' + Date.now() + Math.random().toString(36).slice(2, 6),
+        drinkId: d.id,
+        name: d.name,
+        qty: customState.qty,
+        unitPrice: calcCustomUnitPrice(),
+        opts: {
+          temp: customState.temp,
+          whippedCream: customState.addons.includes('Whipped Cream') || d.id === 'mocha',
+          caramelDrizzle: customState.addons.includes('Caramel Drizzle') || d.id === 'caramel-macchiato',
+          extraShot: customState.addons.includes('Extra Espresso Shot'),
+          pearls: customState.addons.includes('Brown Sugar Pearls')
+        },
+        tags
+      });
+      closeModal();
+      showToast(`${customState.qty}x ${d.name} added to basket! ☕`);
+      render();
+    }
+
+    // =========================================================================
+    // 15. CART & CHECKOUT SCREEN (MOUNT AUSTIN JB)
+    // =========================================================================
+    function renderCartScreen() {
+      const totals = getCartTotals();
+      const payments = [
+        { id: 'tng', name: "Touch 'n Go eWallet", icon: '💙' },
+        { id: 'duitnow', name: 'DuitNow QR', icon: '🩷' },
+        { id: 'fpx', name: 'FPX Online Banking', icon: '🏦' },
+        { id: 'card', name: 'Visa / Mastercard', icon: '💳' },
+        { id: 'cod', name: 'Cash on Delivery', icon: '💵' }
+      ];
+
+      return `
+        <div class="flex-1 flex flex-col overflow-hidden bg-latte">
+          <div class="px-4 py-3.5 bg-white border-b border-espresso/10 flex items-center justify-between shrink-0">
+            <button onclick="switchTab('home')" class="w-9 h-9 rounded-xl bg-latte text-espresso font-bold">←</button>
+            <div class="text-center">
+              <h1 class="font-cute font-bold text-base text-espresso">Checkout</h1>
+              <div class="text-[10px] font-bold text-forest">BrewKita Mount Austin, JB</div>
+            </div>
+            <div class="w-9"></div>
+          </div>
+
+          ${state.cart.length === 0 ? `
+            <div class="flex-1 flex flex-col items-center justify-center p-8 text-center">
+              <div class="w-32 h-36 rounded-3xl overflow-hidden shadow-md mb-4 animate-float">
+                ${getCuteCartoonDrinkSVG('iced-latte')}
+              </div>
+              <h2 class="font-cute font-bold text-base text-espresso">Your basket is empty</h2>
+              <p class="text-xs text-mocha mt-1 mb-6">Pick a freshly brewed drink from Mount Austin, JB.</p>
+              <button onclick="switchTab('home')" class="px-6 py-3 rounded-2xl bg-espresso text-cream font-bold text-xs shadow-md">Explore Menu</button>
+            </div>
+          ` : `
+            <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4 pb-32">
+              <!-- Mount Austin Delivery / Pickup Card -->
+              <div class="bg-white rounded-3xl p-4 border border-espresso/5 shadow-sm space-y-3">
+                <div class="grid grid-cols-2 bg-latte p-1 rounded-2xl">
+                  <button onclick="state.orderMode='delivery'; render();" class="py-1.5 rounded-xl text-xs font-extrabold transition ${state.orderMode === 'delivery' ? 'bg-espresso text-cream' : 'text-mocha'}">🛵 JB Delivery</button>
+                  <button onclick="state.orderMode='pickup'; render();" class="py-1.5 rounded-xl text-xs font-extrabold transition ${state.orderMode === 'pickup' ? 'bg-espresso text-cream' : 'text-mocha'}">🏪 Store Pickup</button>
+                </div>
+
+                <div onclick="openAddressModal()" class="cursor-pointer flex items-center justify-between p-3 rounded-2xl bg-latte border border-espresso/5">
+                  <div class="min-w-0">
+                    <div class="text-[10px] font-extrabold text-forest uppercase">${state.orderMode === 'delivery' ? 'Johor Bahru Drop-off Address' : 'Mount Austin Store'}</div>
+                    <div class="text-xs font-bold text-espresso truncate mt-0.5">${state.orderMode === 'delivery' ? state.selectedAddress : state.selectedOutlet.name}</div>
+                  </div>
+                  <span class="text-xs font-extrabold text-caramel ml-2">Change</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="state.deliveryTime='asap'; render();" class="p-2.5 rounded-2xl border text-left ${state.deliveryTime === 'asap' ? 'border-espresso bg-espresso/5' : 'border-espresso/10'}">
+                    <div class="text-xs font-bold text-espresso">⚡ Express JB</div>
+                    <div class="text-[10px] text-mocha">15 – 20 mins</div>
+                  </button>
+                  <button onclick="state.deliveryTime='schedule'; render();" class="p-2.5 rounded-2xl border text-left ${state.deliveryTime === 'schedule' ? 'border-espresso bg-espresso/5' : 'border-espresso/10'}">
+                    <div class="text-xs font-bold text-espresso">🕒 Scheduled</div>
+                    <div class="text-[10px] text-mocha">${state.scheduledSlot}</div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Basket Items -->
+              <div class="bg-white rounded-3xl p-4 border border-espresso/5 shadow-sm space-y-3.5">
+                <div class="text-xs font-extrabold text-espresso">Your Drinks (${totals.count})</div>
+                ${state.cart.map((item, idx) => `
+                  <div class="flex gap-3 pb-3 border-b border-espresso/5 last:border-0 last:pb-0">
+                    <div class="w-14 h-16 rounded-2xl overflow-hidden shrink-0 border border-espresso/10">
+                      ${getCuteCartoonDrinkSVG(item.drinkId, item.opts || {})}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="font-cute font-bold text-xs text-espresso">${item.name}</div>
+                        <button onclick="state.cart.splice(${idx},1); render();" class="text-[11px] text-red-500 font-bold">✕</button>
+                      </div>
+                      <div class="flex flex-wrap gap-1 mt-1">
+                        ${item.tags.map(tg => `<span class="text-[9px] px-1.5 py-0.5 rounded-md bg-latte text-mocha font-semibold">${tg}</span>`).join('')}
+                      </div>
+                      <div class="flex items-center justify-between mt-2.5">
+                        <span class="font-extrabold text-xs text-espresso">${formatRM(item.unitPrice * item.qty)}</span>
+                        <div class="flex items-center gap-2 bg-latte rounded-xl p-0.5">
+                          <button onclick="updateCartQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-white text-espresso font-bold text-xs shadow-sm">-</button>
+                          <span class="text-xs font-bold text-espresso w-4 text-center">${item.qty}</span>
+                          <button onclick="updateCartQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-white text-espresso font-bold text-xs shadow-sm">+</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- Voucher Picker -->
+              <div class="bg-white rounded-3xl p-4 border border-espresso/5 shadow-sm space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-espresso">🎟️ Promo Code</span>
+                  <button onclick="openVoucherDrawer()" class="text-[11px] font-bold text-caramel hover:underline">View Vouchers</button>
+                </div>
+                <div class="flex gap-2">
+                  <input id="voucherInput" type="text" placeholder="Enter code (e.g. AUSTIN15)" class="flex-1 px-3.5 py-2 rounded-xl bg-latte border border-espresso/10 text-xs uppercase font-bold focus:outline-none focus:border-caramel" />
+                  <button onclick="applyVoucherFromInput()" class="px-4 py-2 rounded-xl bg-espresso text-cream font-bold text-xs">Apply</button>
+                </div>
+                ${state.appliedVoucher ? `
+                  <div class="flex items-center justify-between bg-forest/10 border border-forest/30 rounded-xl px-3 py-2">
+                    <div class="text-[11px] font-bold text-forest">✓ ${state.appliedVoucher.code} — ${state.appliedVoucher.title}</div>
+                    <button onclick="state.appliedVoucher=null; render();" class="text-[10px] font-bold text-red-500">Remove</button>
+                  </div>
+                ` : ''}
+              </div>
+
+              <!-- Payment Methods -->
+              <div class="bg-white rounded-3xl p-4 border border-espresso/5 shadow-sm space-y-2">
+                <div class="text-xs font-extrabold text-espresso mb-1">Payment Method</div>
+                ${payments.map(pm => `
+                  <button onclick="playChime('pop'); state.paymentMethod='${pm.id}'; render();" class="w-full p-2.5 rounded-2xl border flex items-center justify-between transition ${state.paymentMethod === pm.id ? 'border-espresso bg-espresso/5' : 'border-espresso/10'}">
+                    <div class="flex items-center gap-2.5">
+                      <span class="text-base">${pm.icon}</span>
+                      <span class="text-xs font-bold text-espresso">${pm.name}</span>
+                    </div>
+                    <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center ${state.paymentMethod === pm.id ? 'border-espresso' : 'border-espresso/30'}">
+                      ${state.paymentMethod === pm.id ? '<span class="w-2 h-2 rounded-full bg-espresso"></span>' : ''}
+                    </span>
+                  </button>
+                `).join('')}
+              </div>
+
+              <!-- Summary -->
+              <div class="bg-white rounded-3xl p-4 border border-espresso/5 shadow-sm space-y-2 text-xs">
+                <div class="flex justify-between text-mocha"><span>Subtotal</span><span class="font-bold text-espresso">${formatRM(totals.subtotal)}</span></div>
+                <div class="flex justify-between text-mocha"><span>JB Delivery Fee</span><span class="font-bold text-espresso">${formatRM(totals.deliveryFee)}</span></div>
+                ${totals.discount > 0 ? `<div class="flex justify-between text-forest font-bold"><span>Promo Discount</span><span>-${formatRM(totals.discount)}</span></div>` : ''}
+                <div class="border-t border-espresso/10 pt-2.5 mt-2 flex justify-between font-cute font-bold text-base text-espresso">
+                  <span>Total Payment</span><span>${formatRM(totals.total)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 bg-white border-t border-espresso/10 shrink-0">
+              <button id="placeOrderBtn" onclick="placeOrder()" class="w-full py-3.5 rounded-2xl bg-espresso hover:bg-roast text-cream font-extrabold text-sm shadow-lg transition active:scale-[0.98]">
+                Place Order • <span class="text-gold">${formatRM(totals.total)}</span>
+              </button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function updateCartQty(idx, delta) {
+      playChime('pop');
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      render();
+    }
+
+    function applyVoucherFromInput() {
+      const inp = document.getElementById('voucherInput');
+      if (inp) applyVoucherCode(inp.value.trim().toUpperCase());
+    }
+
+    function applyVoucherCode(code) {
+      const found = state.userVouchers.find(v => v.code === code);
+      if (!found) { showToast('Invalid promo code!', 'error'); return; }
+      const totals = getCartTotals();
+      if (totals.subtotal < (found.minSpend || 0)) {
+        showToast(`Minimum spend ${formatRM(found.minSpend)} required.`, 'error');
+        return;
+      }
+      playChime('win');
+      state.appliedVoucher = found;
+      closeModal();
+      showToast(`Promo ${found.code} applied!`);
+      render();
+    }
+
+    function openVoucherDrawer() {
+      openModalHTML(`
+        <div class="bg-white rounded-t-[32px] w-full max-h-[75%] flex flex-col overflow-hidden animate-slide-up">
+          <div class="px-5 py-4 border-b border-espresso/10 flex items-center justify-between">
+            <h3 class="font-cute font-bold text-base text-espresso">🎟️ BrewKita JB Vouchers</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-latte text-espresso font-bold text-xs">✕</button>
+          </div>
+          <div class="p-4 overflow-y-auto space-y-3">
+            ${state.userVouchers.map(v => `
+              <div class="p-3.5 rounded-2xl border border-espresso/10 bg-latte/60 flex items-center justify-between gap-3">
+                <div>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-caramel text-white">${v.code}</span>
+                  <div class="font-bold text-xs text-espresso mt-1">${v.title}</div>
+                  <div class="text-[11px] text-mocha">${v.desc}</div>
+                </div>
+                <button onclick="applyVoucherCode('${v.code}')" class="px-3.5 py-2 rounded-xl bg-espresso text-cream font-bold text-xs shrink-0">Apply</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    function placeOrder() {
+      const btn = document.getElementById('placeOrderBtn');
+      if (btn) { btn.disabled = true; btn.innerHTML = `<span class="animate-pulse">Sending to BrewKita Mount Austin...</span>`; }
+
+      setTimeout(() => {
+        const totals = getCartTotals();
+        const pmNames = {
+          tng: "Touch 'n Go eWallet",
+          duitnow: 'DuitNow QR',
+          fpx: 'FPX Online Banking',
+          card: 'Visa / Mastercard',
+          cod: 'Cash on Delivery'
+        };
+        const orderId = 'BK-JB-' + Math.floor(1000 + Math.random() * 9000);
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' • ' + now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+        state.orders.unshift({
+          id: orderId,
+          date: dateStr,
+          mode: state.orderMode,
+          address: state.orderMode === 'delivery' ? state.selectedAddress : state.selectedOutlet.name,
+          payment: pmNames[state.paymentMethod] || "Touch 'n Go eWallet",
+          statusStep: 0,
+          items: JSON.parse(JSON.stringify(state.cart)),
+          subtotal: totals.subtotal,
+          deliveryFee: totals.deliveryFee,
+          discount: totals.discount,
+          total: totals.total
+        });
+
+        const earnedPts = totals.count * 10;
+        state.points += earnedPts;
+        state.stamps = (state.stamps + totals.count) % 8;
+        state.activeOrderId = orderId;
+        state.cart = [];
+        state.appliedVoucher = null;
+        state.screen = 'tracking';
+        playChime('win');
+        launchConfetti();
+        showToast(`Order confirmed at Mount Austin! +${earnedPts} BrewPoints 🎉`);
+        render();
+      }, 750);
+    }
+
+    // =========================================================================
+    // 16. LIVE MOUNT AUSTIN, JOHOR BAHRU ORDER TRACKING & MAP
+    // =========================================================================
+    function getStepLabel(step, mode) {
+      const labels = [
+        'Confirmed at Mount Austin',
+        'Barista Brewing Your Drinks',
+        'Cup Sealed & Quality Checked',
+        mode === 'delivery' ? 'Rider En Route via Austin Heights' : 'Ready for Counter Pickup',
+        'Delivered in Johor Bahru'
+      ];
+      return labels[step] || 'Delivered';
+    }
+
+    function openTrackingScreen(orderId) {
+      state.activeOrderId = orderId;
+      state.screen = 'tracking';
+      render();
+    }
+
+    function renderTrackingScreen() {
+      const order = state.orders.find(o => o.id === state.activeOrderId) || state.orders[0];
+      if (!order) { state.screen = 'main'; render(); return ''; }
+
+      const step = order.statusStep;
+      const etas = ['18–22 mins', '14–18 mins', '10–12 mins', '4–6 mins', 'Arrived!'];
+      const riderCoords = [
+        { x: 58, y: 122 },
+        { x: 102, y: 105 },
+        { x: 158, y: 86 },
+        { x: 224, y: 62 },
+        { x: 282, y: 44 }
+      ][step];
+
+      return `
+        <div class="flex-1 flex flex-col overflow-hidden bg-latte">
+          <div class="px-4 py-3.5 bg-white border-b border-espresso/10 flex items-center justify-between shrink-0">
+            <button onclick="stopAutoSim(); switchTab('orders');" class="w-9 h-9 rounded-xl bg-latte text-espresso font-bold">←</button>
+            <div class="text-center">
+              <div class="font-cute font-bold text-base text-espresso">Live Delivery Tracker</div>
+              <div class="text-[10px] font-bold text-forest">#${order.id} • Mount Austin, JB</div>
+            </div>
+            <button onclick="openReceiptModal('${order.id}')" class="w-9 h-9 rounded-xl bg-latte text-espresso flex items-center justify-center text-sm" title="Receipt">🧾</button>
+          </div>
+
+          <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4 pb-10">
+            <!-- Mount Austin, Johor Bahru Route Map -->
+            <div class="bg-white rounded-3xl overflow-hidden border border-espresso/10 shadow-md">
+              <div class="relative bg-[#EAE2D3] h-52 w-full overflow-hidden">
+                <svg viewBox="0 0 340 175" class="w-full h-full">
+                  <path d="M-10 42 L350 22 M-10 130 L350 98 M78 -10 L114 185 M215 -10 L248 185" stroke="#FAF7F2" stroke-width="11"/>
+                  <text x="150" y="24" font-size="7.5" font-weight="700" fill="#6B442E" opacity="0.75">Jalan Mutiara Emas</text>
+                  <text x="115" y="132" font-size="7.5" font-weight="700" fill="#6B442E" opacity="0.75">Jalan Austin Heights 8/2</text>
+                  <text x="235" y="128" font-size="7" font-weight="700" fill="#255238" opacity="0.8">Austin Heights Water Park</text>
+
+                  <path d="M58 122 C118 108, 178 78, 282 44" stroke="#D47F2A" stroke-width="4.5" stroke-dasharray="7 6" fill="none" stroke-linecap="round"/>
+
+                  <!-- BrewKita Flagship Mount Austin Pin -->
+                  <g transform="translate(58, 122)">
+                    <circle cx="0" cy="0" r="15" fill="#23140E" stroke="#F2B84B" stroke-width="2"/>
+                    <text x="0" y="4" text-anchor="middle" font-size="12">☕</text>
+                    <text x="0" y="26" text-anchor="middle" font-size="8.5" font-weight="800" fill="#23140E">BrewKita Mount Austin</text>
+                  </g>
+
+                  <!-- Customer Drop-Off Pin -->
+                  <g transform="translate(282, 44)">
+                    <circle cx="0" cy="0" r="14" fill="#255238" stroke="#FFF" stroke-width="2.5"/>
+                    <text x="0" y="4" text-anchor="middle" font-size="12">🏠</text>
+                    <text x="0" y="25" text-anchor="middle" font-size="8.5" font-weight="800" fill="#23140E">Drop-off (JB)</text>
+                  </g>
+
+                  <!-- Animated Rider Scooter -->
+                  <g style="transition: all 0.65s cubic-bezier(0.22, 1, 0.36, 1);" transform="translate(${riderCoords.x}, ${riderCoords.y})">
+                    <circle cx="0" cy="0" r="18" fill="#D47F2A" fill-opacity="0.25"/>
+                    <circle cx="0" cy="0" r="12" fill="#23140E"/>
+                    <text x="0" y="4" text-anchor="middle" font-size="13">🛵</text>
+                  </g>
+                </svg>
+
+                <div class="absolute top-3 left-3 bg-espresso text-cream px-3 py-1.5 rounded-2xl shadow-md">
+                  <div class="text-[9px] text-cream/75 uppercase font-bold">Estimated Arrival</div>
+                  <div class="font-cute font-bold text-xs text-gold">${etas[step]}</div>
+                </div>
+              </div>
+
+              <!-- 5-Step Status Bar -->
+              <div class="p-4">
+                <div class="flex items-center justify-between mb-3 gap-2">
+                  <span class="font-cute font-bold text-sm text-espresso">${getStepLabel(step, order.mode)}</span>
+                  <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full shrink-0 ${step === 4 ? 'bg-forest/15 text-forest' : 'bg-caramel/15 text-caramel'}">
+                    ${step === 4 ? 'Completed' : 'Live'}
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-5 gap-1.5 mb-4">
+                  ${[0, 1, 2, 3, 4].map(i => `<div class="h-1.5 rounded-full transition-all duration-500 ${i <= step ? 'bg-caramel' : 'bg-espresso/10'}"></div>`).join('')}
+                </div>
+
+                <div class="space-y-2">
+                  ${[0, 1, 2, 3, 4].map(i => `
+                    <div class="flex items-center gap-3 ${i <= step ? 'opacity-100' : 'opacity-40'}">
+                      <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-extrabold shrink-0 ${i <= step ? 'bg-espresso text-gold' : 'bg-latte text-mocha'}">
+                        ${i < step ? '✓' : i + 1}
+                      </span>
+                      <span class="text-xs ${i === step ? 'font-extrabold text-espresso' : 'font-semibold text-mocha'}">${getStepLabel(i, order.mode)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Johor Bahru Rider Card -->
+            ${order.mode === 'delivery' ? `
+              <div class="bg-white rounded-3xl p-4 border border-espresso/5 shadow-sm flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-12 h-12 rounded-2xl bg-cream flex items-center justify-center text-2xl border border-espresso/10 shrink-0">🧑🏽‍✈️</div>
+                  <div class="min-w-0">
+                    <div class="font-cute font-bold text-xs text-espresso">Hakimi Zulkifli</div>
+                    <div class="text-[11px] text-mocha truncate">Honda Vario • JVK 8421 (Johor)</div>
+                    <div class="text-[10px] font-bold text-caramel mt-0.5">★ 4.9 • Mount Austin Dispatch</div>
+                  </div>
+                </div>
+                <div class="flex gap-2 shrink-0">
+                  <button onclick="openRiderChatModal()" class="w-9 h-9 rounded-xl bg-latte hover:bg-cream text-espresso flex items-center justify-center text-sm" title="Message Rider">💬</button>
+                  <button onclick="showToast('Calling Hakimi (+60 17-741 9023)...')" class="w-9 h-9 rounded-xl bg-espresso text-cream flex items-center justify-center text-sm" title="Call Rider">📞</button>
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Status Simulation Controls -->
+            <div class="space-y-2.5">
+              ${step < 4 ? `
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button onclick="advanceOrderStep('${order.id}')" class="py-3 rounded-2xl bg-caramel hover:bg-[#b86c20] text-white font-extrabold text-xs shadow-md transition active:scale-[0.98]">
+                    Advance Status
+                  </button>
+                  <button onclick="toggleAutoSim('${order.id}')" class="py-3 rounded-2xl ${autoSimActive ? 'bg-espresso text-gold' : 'bg-white text-espresso border border-espresso/15'} font-extrabold text-xs shadow-sm transition">
+                    ${autoSimActive ? '⏸ Pause Tracking' : '▶ Auto-Track'}
+                  </button>
+                </div>
+              ` : `
+                <div class="bg-forest/15 text-forest rounded-2xl p-3 text-center text-xs font-extrabold">
+                  ✓ Delivered! Thank you for ordering from BrewKita Mount Austin ☕
+                </div>
+              `}
+              <button onclick="openReceiptModal('${order.id}')" class="w-full py-3 rounded-2xl bg-white border border-espresso/10 text-espresso font-bold text-xs">
+                🧾 View Official Digital Receipt
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function advanceOrderStep(orderId) {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o || o.statusStep >= 4) { stopAutoSim(); return; }
+      o.statusStep += 1;
+      if (o.statusStep >= 4) {
+        stopAutoSim();
+        playChime('win');
+        launchConfetti();
+      } else {
+        playChime('pop');
+      }
+      showToast(getStepLabel(o.statusStep, o.mode));
+      render();
+    }
+
+    function toggleAutoSim(orderId) {
+      if (autoSimActive) { stopAutoSim(); render(); return; }
+      playChime('pop');
+      autoSimActive = true;
+      render();
+      autoSimTimer = setInterval(() => {
+        const o = state.orders.find(x => x.id === orderId);
+        if (!o || o.statusStep >= 4 || state.screen !== 'tracking') {
+          stopAutoSim();
+          render();
+          return;
+        }
+        advanceOrderStep(orderId);
+      }, 2200);
+    }
+
+    function stopAutoSim() {
+      autoSimActive = false;
+      if (autoSimTimer) { clearInterval(autoSimTimer); autoSimTimer = null; }
+    }
+
+    // Safely escape user-entered strings before inserting into HTML
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // 17. FAVORITES, ORDERS, REWARDS & PROFILE TABS
+    // =========================================================================
+    function renderFavoritesTab() {
+      const favItems = MENU_ITEMS.filter(m => state.favorites.includes(m.id));
+      return `
+        <div class="px-4 pt-5 space-y-4">
+          <div>
+            <h1 class="font-cute font-bold text-xl text-espresso">Saved Favorites</h1>
+            <p class="text-xs text-mocha mt-0.5">Your favorite BrewKita Mount Austin drinks</p>
+          </div>
+          ${favItems.length === 0 ? `
+            <div class="bg-white rounded-3xl p-8 text-center border border-espresso/5 shadow-sm">
+              <div class="text-3xl mb-2">🤍</div>
+              <div class="text-xs font-bold text-espresso">No favorites saved yet</div>
+              <button onclick="switchTab('home')" class="mt-3 px-5 py-2.5 rounded-xl bg-espresso text-cream font-bold text-xs">Browse Menu</button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-2 gap-3">
+              ${favItems.map(item => renderCuteMenuCard(item)).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderOrdersTab() {
+      const activeOrders = state.orders.filter(o => o.statusStep < 4);
+      const pastOrders = state.orders.filter(o => o.statusStep >= 4);
+      const list = state.ordersSubTab === 'active' ? activeOrders : pastOrders;
+
+      return `
+        <div class="px-4 pt-5 space-y-4">
+          <h1 class="font-cute font-bold text-xl text-espresso">My Orders</h1>
+
+          <div class="grid grid-cols-2 bg-white p-1 rounded-2xl border border-espresso/10 shadow-sm">
+            <button onclick="playChime('pop'); state.ordersSubTab='active'; render();" class="py-2 rounded-xl text-xs font-bold transition ${state.ordersSubTab === 'active' ? 'bg-espresso text-cream' : 'text-mocha'}">Active (${activeOrders.length})</button>
+            <button onclick="playChime('pop'); state.ordersSubTab='past'; render();" class="py-2 rounded-xl text-xs font-bold transition ${state.ordersSubTab === 'past' ? 'bg-espresso text-cream' : 'text-mocha'}">Past (${pastOrders.length})</button>
+          </div>
+
+          ${list.length === 0 ? `
+            <div class="bg-white rounded-3xl p-8 text-center border border-espresso/5 shadow-sm">
+              <div class="text-3xl mb-2">☕</div>
+              <div class="text-xs font-bold text-espresso">No ${state.ordersSubTab} orders</div>
+              <button onclick="switchTab('home')" class="mt-3 px-5 py-2.5 rounded-xl bg-espresso text-cream font-bold text-xs">Order Coffee Now</button>
+            </div>
+          ` : `
+            <div class="space-y-3">
+              ${list.map(o => `
+                <div class="bg-white rounded-3xl p-4 border border-espresso/5 shadow-sm">
+                  <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <span class="font-cute font-bold text-xs text-espresso">#${o.id}</span>
+                    <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${o.statusStep < 4 ? 'bg-caramel/15 text-caramel' : 'bg-forest/15 text-forest'}">
+                      ${getStepLabel(o.statusStep, o.mode)}
+                    </span>
+                  </div>
+                  <div class="text-[11px] text-mocha/75 mb-2">${o.date}</div>
+                  <div class="flex items-center gap-2 mb-3">
+                    <div class="flex -space-x-2 shrink-0">
+                      ${o.items.slice(0, 3).map(i => `
+                        <div class="w-10 h-11 rounded-xl overflow-hidden border-2 border-white shadow-sm">
+                          ${getCuteCartoonDrinkSVG(i.drinkId, i.opts || {})}
+                        </div>
+                      `).join('')}
+                    </div>
+                    <div class="text-xs font-semibold text-espresso min-w-0">${o.items.map(i => `${i.qty}x ${i.name}`).join(', ')}</div>
+                  </div>
+                  <div class="flex items-center justify-between pt-2.5 border-t border-espresso/5">
+                    <span class="font-cute font-bold text-sm text-espresso">${formatRM(o.total)}</span>
+                    <div class="flex gap-2">
+                      ${o.statusStep < 4 ? `
+                        <button onclick="openTrackingScreen('${o.id}')" class="px-3.5 py-1.5 rounded-xl bg-caramel text-white font-bold text-[11px]">Track Order →</button>
+                      ` : `
+                        <button onclick="openReceiptModal('${o.id}')" class="px-3 py-1.5 rounded-xl bg-latte text-espresso font-bold text-[11px]">Receipt</button>
+                        <button onclick="reorder('${o.id}')" class="px-3.5 py-1.5 rounded-xl bg-espresso text-cream font-bold text-[11px]">Reorder</button>
+                      `}
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function reorder(orderId) {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) return;
+      playChime('pop');
+      o.items.forEach(item => {
+        state.cart.push({ ...JSON.parse(JSON.stringify(item)), cartId: 'c_' + Date.now() + Math.random().toString(36).slice(2, 6) });
+      });
+      state.screen = 'cart';
+      showToast('Added previous order to basket! ☕');
+      render();
+    }
+
+    function renderRewardsTab() {
+      const tier = state.points >= 150 ? 'Gold Member' : state.points >= 80 ? 'Silver Member' : 'BrewKita Member';
+      return `
+        <div class="px-4 pt-5 space-y-5">
+          <div class="flex items-center justify-between">
+            <h1 class="font-cute font-bold text-xl text-espresso">BrewPoints Rewards</h1>
+            <button onclick="openSpinWheelModal()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-caramel to-gold text-espresso font-extrabold text-[11px] shadow-sm">
+              🎡 Lucky Spin
+            </button>
+          </div>
+
+          <!-- Loyalty Card with Authentic BrewKita Logo -->
+          <div class="bg-gradient-to-br from-espresso via-roast to-[#170C07] text-cream rounded-[28px] p-5 shadow-xl border border-gold/30">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-gold">${tier} • Mount Austin</span>
+                <div class="font-cute font-bold text-3xl mt-0.5 text-white">${state.points} <span class="text-xs font-semibold text-gold">BrewPoints</span></div>
+              </div>
+              <div class="bg-latte rounded-2xl px-2.5 py-1.5">
+                ${getAuthenticBrewKitaLogo(48, '#23140E', false)}
+              </div>
+            </div>
+
+            <div class="text-[11px] text-cream/85 mb-3">Collect 8 BrewKita stamps for 1 Free Drink (${state.stamps}/8)</div>
+            <div class="grid grid-cols-8 gap-1.5">
+              ${Array.from({ length: 8 }).map((_, i) => `
+                <div class="aspect-square rounded-xl flex items-center justify-center text-xs font-extrabold ${i < state.stamps ? 'bg-gold text-espresso shadow-sm' : 'bg-white/10 text-white/30 border border-dashed border-white/25'}">
+                  ${i < state.stamps ? '☕' : i + 1}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Redeemable Rewards -->
+          <div class="space-y-3">
+            <h2 class="font-cute font-bold text-sm text-espresso">Redeem Your Points</h2>
+            ${[
+              { prefix: 'RM5JB', title: 'RM5.00 OFF Voucher', desc: '50 BrewPoints • Min spend RM10', value: 5, min: 10, cost: 50 },
+              { prefix: 'FREEAMER', title: 'Free Iced Americano', desc: '100 BrewPoints • RM6.90 value', value: 6.90, min: 0, cost: 100 },
+              { prefix: 'FREELATTE', title: 'Free Iced Latte', desc: '130 BrewPoints • RM8.90 value', value: 8.90, min: 0, cost: 130 }
+            ].map(r => `
+              <div class="bg-white rounded-3xl p-4 border border-espresso/5 shadow-sm flex items-center justify-between gap-3">
+                <div>
+                  <div class="font-cute font-bold text-xs text-espresso">${r.title}</div>
+                  <div class="text-[11px] text-mocha mt-0.5">${r.desc}</div>
+                </div>
+                <button onclick="redeemPoints('${r.prefix}', '${r.title}', ${r.value}, ${r.min}, ${r.cost})" class="px-3.5 py-2 rounded-xl font-extrabold text-xs shrink-0 ${state.points >= r.cost ? 'bg-espresso text-gold' : 'bg-latte text-mocha/45'}">
+                  ${r.cost} pts
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function redeemPoints(prefix, title, value, minSpend, cost) {
+      if (state.points < cost) { showToast('Insufficient BrewPoints!', 'error'); return; }
+      state.points -= cost;
+      const code = prefix + Math.floor(10 + Math.random() * 89);
+      state.userVouchers.unshift({ code, title, desc: 'Redeemed via BrewPoints', type: 'fixed', value, minSpend });
+      playChime('win');
+      launchConfetti();
+      showToast(`Redeemed! Code ${code} added to your vouchers.`);
+      render();
+    }
+
+    function renderProfileTab() {
+      return `
+        <div class="px-4 pt-5 space-y-4">
+          <h1 class="font-cute font-bold text-xl text-espresso">Account & Store Info</h1>
+
+          <div class="bg-white rounded-3xl p-4 border border-espresso/5 shadow-sm flex items-center gap-3.5">
+            <div class="bg-latte rounded-2xl p-2 border border-espresso/10 shrink-0">
+              ${getAuthenticBrewKitaLogo(46, '#23140E', false)}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="font-cute font-bold text-base text-espresso truncate">${escapeHtml(state.user.name)}</div>
+              <div class="text-xs text-mocha truncate">${escapeHtml(state.user.email)}</div>
+              <span class="inline-block mt-1 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-gold/25 text-espresso">${state.points} BrewPoints</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-espresso/5 shadow-sm divide-y divide-espresso/5 overflow-hidden">
+            <button onclick="openAddressModal()" class="w-full p-4 flex items-center justify-between text-left hover:bg-latte/50 transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <span>📍</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-espresso">Johor Bahru Delivery Address</div>
+                  <div class="text-[11px] text-mocha truncate max-w-[215px]">${escapeHtml(state.selectedAddress)}</div>
+                </div>
+              </div>
+              <span class="text-mocha text-xs ml-2">→</span>
+            </button>
+
+            <div class="p-4">
+              <div class="text-xs font-bold text-espresso mb-1">🏪 BrewKita Flagship Café</div>
+              <p class="text-[11px] text-mocha leading-relaxed">
+                No. 28, Jalan Austin Heights 8/2, Taman Mount Austin, 81100 Johor Bahru, Johor.<br/>
+                <strong>Hours:</strong> Daily, 8:00 AM – 11:00 PM • 100% Muslim-Friendly Ingredients
+              </p>
+            </div>
+          </div>
+
+          <button onclick="playChime('pop'); state.user.loggedIn=false; state.screen='auth'; showToast('Signed out successfully'); render();" class="w-full py-3 rounded-2xl bg-red-50 text-red-600 font-bold text-xs border border-red-100">
+            Sign Out
+          </button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 18. MODALS: MOUNT AUSTIN JB ADDRESS, NOTIFICATIONS, RECEIPT, RIDER CHAT
+    // =========================================================================
+    function openModalHTML(html) {
+      const root = document.getElementById('modalRoot');
+      root.className = 'absolute inset-0 z-[70] bg-espresso/55 backdrop-blur-[2px] flex items-end justify-center';
+      root.innerHTML = html;
+      root.onclick = (e) => {
+        if (e.target === root && !isSpinning) closeModal();
+      };
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modalRoot');
+      root.className = 'hidden absolute inset-0 z-[70]';
+      root.innerHTML = '';
+    }
+
+    function openAddressModal() {
+      playChime('pop');
+      if (state.orderMode === 'pickup') {
+        openModalHTML(`
+          <div class="bg-white rounded-t-[32px] w-full p-5 animate-slide-up space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-cute font-bold text-sm text-espresso">🏪 Select Mount Austin Store</h3>
+              <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-latte text-espresso font-bold text-xs">✕</button>
+            </div>
+            ${BREWKITA_JB_OUTLETS.map((o, idx) => `
+              <button onclick="selectPickupOutlet(${idx})" class="w-full p-3.5 rounded-2xl border text-left transition ${state.selectedOutlet.id === o.id ? 'border-espresso bg-espresso/5' : 'border-espresso/10'}">
+                <div class="font-bold text-xs text-espresso">${escapeHtml(o.name)}</div>
+                <div class="text-[11px] text-mocha mt-0.5">${escapeHtml(o.address)}</div>
+                <div class="text-[10px] font-bold text-forest mt-1">${escapeHtml(o.dist)}</div>
+              </button>
+            `).join('')}
+          </div>
+        `);
+        return;
+      }
+
+      openModalHTML(`
+        <div class="bg-white rounded-t-[32px] w-full max-h-[82%] flex flex-col overflow-hidden animate-slide-up">
+          <div class="px-5 py-4 border-b border-espresso/10 flex items-center justify-between">
+            <h3 class="font-cute font-bold text-sm text-espresso">📍 Johor Bahru Delivery Address</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-latte text-espresso font-bold text-xs">✕</button>
+          </div>
+          <div class="p-4 overflow-y-auto space-y-3">
+            <div class="flex gap-2">
+              <input id="customAddr" type="text" placeholder="Enter Mount Austin / JB address..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-latte border border-espresso/10 text-xs focus:outline-none focus:border-caramel" />
+              <button onclick="saveCustomAddr()" class="px-4 py-2 rounded-xl bg-espresso text-cream font-bold text-xs">Save</button>
+            </div>
+            ${state.savedAddresses.map((a, idx) => `
+              <button onclick="selectDeliveryAddress(${idx})" class="w-full p-3 rounded-2xl border text-left transition ${state.selectedAddress === a.text ? 'border-espresso bg-espresso/5' : 'border-espresso/10'}">
+                <div class="text-[10px] font-extrabold text-forest uppercase">${escapeHtml(a.label)}</div>
+                <div class="text-xs font-bold text-espresso mt-0.5">${escapeHtml(a.text)}</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    function selectPickupOutlet(idx) {
+      const outlet = BREWKITA_JB_OUTLETS[idx];
+      if (!outlet) return;
+      state.selectedOutlet = outlet;
+      playChime('pop');
+      closeModal();
+      showToast('Pickup store updated!');
+      render();
+    }
+
+    function selectDeliveryAddress(idx) {
+      const addr = state.savedAddresses[idx];
+      if (!addr) return;
+      state.selectedAddress = addr.text;
+      playChime('pop');
+      closeModal();
+      showToast('JB delivery address updated!');
+      render();
+    }
+
+    function saveCustomAddr() {
+      const inp = document.getElementById('customAddr');
+      if (!inp || !inp.value.trim()) {
+        showToast('Please enter a valid JB address.', 'error');
+        return;
+      }
+      const val = inp.value.trim();
+      state.savedAddresses.unshift({ id: 'jb_' + Date.now(), label: 'Custom JB Address', text: val });
+      state.selectedAddress = val;
+      playChime('pop');
+      closeModal();
+      showToast('JB delivery address saved!');
+      render();
+    }
+
+    function openNotificationsModal() {
+      playChime('pop');
+      openModalHTML(`
+        <div class="bg-white rounded-t-[32px] w-full p-5 animate-slide-up space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-cute font-bold text-sm text-espresso">🔔 BrewKita JB Updates</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-latte text-espresso font-bold text-xs">✕</button>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-latte border border-espresso/5">
+            <div class="text-xs font-bold text-espresso">☕ Mount Austin Flagship Grand Promo</div>
+            <div class="text-[11px] text-mocha mt-0.5">Enjoy 15% OFF all handcrafted drinks with code AUSTIN15.</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-latte border border-espresso/5">
+            <div class="text-xs font-bold text-espresso">🛵 Free Delivery in Mount Austin & Tebrau</div>
+            <div class="text-[11px] text-mocha mt-0.5">Use code FREEDELJB at checkout with zero minimum spend.</div>
+          </div>
+        </div>
+      `);
+    }
+
+    function openReceiptModal(orderId) {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) return;
+      playChime('pop');
+      openModalHTML(`
+        <div class="bg-white rounded-t-[32px] w-full max-h-[85%] flex flex-col overflow-hidden animate-slide-up">
+          <div class="px-5 py-4 border-b border-espresso/10 flex items-center justify-between">
+            <h3 class="font-cute font-bold text-sm text-espresso">🧾 Official Receipt</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-latte text-espresso font-bold text-xs">✕</button>
+          </div>
+          <div class="p-5 overflow-y-auto space-y-4">
+            <div class="flex flex-col items-center text-center pb-4 border-b border-dashed border-espresso/20">
+              ${getAuthenticBrewKitaLogo(82, '#23140E', false)}
+              <div class="text-[11px] font-bold text-mocha mt-1">No. 28, Jalan Austin Heights 8/2, Mount Austin, JB</div>
+              <div class="text-[11px] text-mocha">#${escapeHtml(o.id)} • ${escapeHtml(o.date)}</div>
+            </div>
+            <div class="space-y-2.5 text-xs">
+              ${o.items.map(i => `
+                <div>
+                  <div class="flex justify-between gap-2">
+                    <span class="font-bold text-espresso">${i.qty}x ${escapeHtml(i.name)}</span>
+                    <span class="font-bold text-espresso shrink-0">${formatRM(i.unitPrice * i.qty)}</span>
+                  </div>
+                  ${i.tags && i.tags.length ? `<div class="text-[10px] text-mocha/80 mt-0.5">${escapeHtml(i.tags.join(' • '))}</div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+            <div class="pt-3 border-t border-dashed border-espresso/20 space-y-1.5 text-xs">
+              <div class="flex justify-between text-mocha"><span>Subtotal</span><span>${formatRM(o.subtotal)}</span></div>
+              <div class="flex justify-between text-mocha"><span>JB Delivery Fee</span><span>${formatRM(o.deliveryFee)}</span></div>
+              ${o.discount > 0 ? `<div class="flex justify-between text-forest font-bold"><span>Promo Discount</span><span>-${formatRM(o.discount)}</span></div>` : ''}
+              <div class="flex justify-between font-cute font-bold text-sm text-espresso pt-2"><span>Total Paid</span><span>${formatRM(o.total)}</span></div>
+              <div class="text-[11px] text-mocha pt-1">Paid via ${escapeHtml(o.payment)}</div>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function openRiderChatModal() {
+      playChime('pop');
+      openModalHTML(`
+        <div class="bg-white rounded-t-[32px] w-full p-5 animate-slide-up space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🧑🏽‍✈️</span>
+              <div>
+                <div class="font-cute font-bold text-xs text-espresso">Hakimi Zulkifli (JB Rider)</div>
+                <div class="text-[10px] text-forest font-bold">● Online • Mount Austin</div>
+              </div>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-latte text-espresso font-bold text-xs">✕</button>
+          </div>
+          <div id="chatMessages" class="bg-latte rounded-2xl p-3 h-40 overflow-y-auto space-y-2 text-xs">
+            <div class="bg-white p-2.5 rounded-2xl rounded-tl-none max-w-[85%] text-espresso shadow-sm">
+              Hi! I have picked up your BrewKita order at Jalan Austin Heights 8/2. Heading to your address now 🛵☕
+            </div>
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            ${['Leave at guardhouse', 'Call me upon arrival', 'Thank you!'].map(qr => `
+              <button onclick="sendChatText('${qr}')" class="shrink-0 text-[10px] font-bold px-2.5 py-1.5 rounded-full bg-cream text-espresso border border-espresso/10">${qr}</button>
+            `).join('')}
+          </div>
+          <div class="flex gap-2">
+            <input id="chatInput" type="text" placeholder="Message Hakimi..." onkeydown="if(event.key==='Enter'){sendChatFromInput();}" class="flex-1 px-3.5 py-2.5 rounded-xl bg-latte border border-espresso/10 text-xs focus:outline-none focus:border-caramel" />
+            <button onclick="sendChatFromInput()" class="px-4 py-2 rounded-xl bg-espresso text-cream font-bold text-xs">Send</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function sendChatFromInput() {
+      const inp = document.getElementById('chatInput');
+      if (inp && inp.value.trim()) {
+        sendChatText(inp.value.trim());
+        inp.value = '';
+      }
+    }
+
+    function sendChatText(msg) {
+      const box = document.getElementById('chatMessages');
+      if (!box) return;
+      playChime('pop');
+      const userBubble = document.createElement('div');
+      userBubble.className = 'bg-espresso text-cream p-2.5 rounded-2xl rounded-tr-none max-w-[85%] ml-auto';
+      userBubble.textContent = msg;
+      box.appendChild(userBubble);
+      box.scrollTop = box.scrollHeight;
+
+      setTimeout(() => {
+        const liveBox = document.getElementById('chatMessages');
+        if (!liveBox) return;
+        const reply = document.createElement('div');
+        reply.className = 'bg-white p-2.5 rounded-2xl rounded-tl-none max-w-[85%] text-espresso shadow-sm';
+        reply.textContent = 'Noted! Arriving shortly in Mount Austin 👍';
+        liveBox.appendChild(reply);
+        liveBox.scrollTop = liveBox.scrollHeight;
+      }, 650);
+    }
+
+    // =========================================================================
+    // 19. CLOCK & APP INITIALIZATION
+    // =========================================================================
+    function updateClock() {
+      const el = document.getElementById('statusTime');
+      if (el) {
+        el.textContent = new Date().toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        });
+      }
+    }
+
+    window.onload = function () {
+      try {
+        updateClock();
+        setInterval(updateClock, 30000);
+        render();
+      } catch (err) {
+        console.error('BrewKita initialization error:', err);
+      }
+    };
+  </script>
+</body>
+</html>
